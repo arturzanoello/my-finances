@@ -1,1 +1,371 @@
-/* You can add global styles to this file, and also import other style files */
+/* ==========================================================================
+   Design tokens
+   ========================================================================== */
+
+:root {
+  /* Neutrals */
+  --color-bg: #f5f7fb;
+  --color-surface: #ffffff;
+  --color-surface-muted: #f1f4f9;
+  --color-border: #e2e8f0;
+  --color-border-strong: #cbd5e1;
+  --color-text: #0f172a;
+  --color-text-muted: #64748b;
+
+  /* Brand */
+  --color-primary: #4f46e5;
+  --color-primary-hover: #4338ca;
+  --color-primary-contrast: #ffffff;
+
+  /* Feedback / finance semantics */
+  --color-success: #16a34a; /* income */
+  --color-danger: #dc2626; /* expense, errors */
+  --color-danger-hover: #b91c1c;
+  --color-warning: #d97706;
+  --color-focus: color-mix(in srgb, var(--color-primary) 35%, transparent);
+
+  /* Radius */
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 16px;
+  --radius-full: 999px;
+
+  /* Shadow */
+  --shadow-sm: 0 1px 2px rgb(15 23 42 / 0.06);
+  --shadow-md: 0 4px 12px rgb(15 23 42 / 0.08), 0 1px 3px rgb(15 23 42 / 0.06);
+  --shadow-lg: 0 12px 32px rgb(15 23 42 / 0.12), 0 2px 6px rgb(15 23 42 / 0.06);
+
+  /* Spacing */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+
+  /* Typography */
+  --font-sans:
+    system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  --font-size-sm: 0.875rem;
+  --font-size-md: 1rem;
+
+  --transition: 150ms ease;
+}
+
+/* ==========================================================================
+   Base
+   ========================================================================== */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: var(--font-sans);
+  font-size: var(--font-size-md);
+  line-height: 1.5;
+  color: var(--color-text);
+  background: var(--color-bg);
+  -webkit-font-smoothing: antialiased;
+}
+
+:focus-visible {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+/* ==========================================================================
+   Layout
+   ========================================================================== */
+
+.container {
+  width: 100%;
+  max-width: 1120px;
+  margin-inline: auto;
+  padding-inline: var(--space-4);
+}
+
+.grid {
+  display: grid;
+  gap: var(--space-4);
+
+  /* Cards that wrap automatically: <div class="grid grid--auto"> */
+  &--auto {
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  }
+
+  /* Fixed columns, collapsing to 1 column on small screens */
+  &--2,
+  &--3,
+  &--4 {
+    grid-template-columns: 1fr;
+  }
+
+  @media (min-width: 768px) {
+    &--2 {
+      grid-template-columns: repeat(2, 1fr);
+    }
+    &--3 {
+      grid-template-columns: repeat(3, 1fr);
+    }
+    &--4 {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+
+  @media (min-width: 1024px) {
+    &--4 {
+      grid-template-columns: repeat(4, 1fr);
+    }
+  }
+}
+
+/* ==========================================================================
+   Card
+   ========================================================================== */
+
+.card {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+  padding: var(--space-5);
+
+  &--hover {
+    transition:
+      box-shadow var(--transition),
+      transform var(--transition);
+
+    &:hover {
+      box-shadow: var(--shadow-md);
+      transform: translateY(-2px);
+    }
+  }
+}
+
+/* ==========================================================================
+   Button
+   Variants only override the custom properties below.
+   <button class="button">            primary (default)
+   <button class="button button--secondary">
+   <button class="button button--danger">
+   <button class="button button--ghost">
+   Modifiers: button--sm, button--block
+   ========================================================================== */
+
+.button {
+  --button-bg: var(--color-primary);
+  --button-bg-hover: var(--color-primary-hover);
+  --button-color: var(--color-primary-contrast);
+  --button-border: transparent;
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-4);
+  min-height: 2.5rem;
+  font: inherit;
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+  text-decoration: none;
+  color: var(--button-color);
+  background: var(--button-bg);
+  border: 1px solid var(--button-border);
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  transition:
+    background-color var(--transition),
+    border-color var(--transition),
+    box-shadow var(--transition);
+
+  &:hover:not(:disabled) {
+    background: var(--button-bg-hover);
+  }
+
+  &:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
+
+  &--secondary {
+    --button-bg: var(--color-surface);
+    --button-bg-hover: var(--color-surface-muted);
+    --button-color: var(--color-text);
+    --button-border: var(--color-border-strong);
+  }
+
+  &--danger {
+    --button-bg: var(--color-danger);
+    --button-bg-hover: var(--color-danger-hover);
+    --button-color: #ffffff;
+  }
+
+  &--ghost {
+    --button-bg: transparent;
+    --button-bg-hover: var(--color-surface-muted);
+    --button-color: var(--color-text);
+  }
+
+  &--sm {
+    min-height: 2rem;
+    padding: var(--space-1) var(--space-3);
+  }
+
+  &--block {
+    width: 100%;
+  }
+}
+
+/* ==========================================================================
+   Forms
+   <div class="field">
+     <label for="amount">Amount</label>
+     <input id="amount" class="input" formControlName="amount" />
+     <span class="error">Required field</span>
+   </div>
+   ========================================================================== */
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  margin-bottom: var(--space-4);
+
+  > label {
+    font-size: var(--font-size-sm);
+    font-weight: 500;
+    color: var(--color-text);
+  }
+}
+
+.input {
+  width: 100%;
+  min-height: 2.5rem;
+  padding: var(--space-2) var(--space-3);
+  font: inherit;
+  font-size: var(--font-size-md);
+  color: var(--color-text);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-md);
+  transition:
+    border-color var(--transition),
+    box-shadow var(--transition);
+
+  &::placeholder {
+    color: var(--color-text-muted);
+  }
+
+  &:focus {
+    outline: none;
+    border-color: var(--color-primary);
+    box-shadow: 0 0 0 3px var(--color-focus);
+  }
+
+  &:disabled {
+    background: var(--color-surface-muted);
+    cursor: not-allowed;
+  }
+
+  /* Angular reactive/template forms add these classes automatically */
+  &.ng-invalid.ng-touched,
+  &[aria-invalid='true'] {
+    border-color: var(--color-danger);
+
+    &:focus {
+      box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-danger) 25%, transparent);
+    }
+  }
+}
+
+textarea.input {
+  min-height: 6rem;
+  resize: vertical;
+}
+
+.error {
+  font-size: var(--font-size-sm);
+  color: var(--color-danger);
+}
+
+/* ==========================================================================
+   Table
+   ========================================================================== */
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--font-size-sm);
+
+  th,
+  td {
+    padding: var(--space-3) var(--space-4);
+    text-align: left;
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  th {
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--color-text-muted);
+    background: var(--color-surface-muted);
+  }
+
+  tbody tr {
+    transition: background-color var(--transition);
+
+    &:hover {
+      background: var(--color-surface-muted);
+    }
+
+    &:last-child td {
+      border-bottom: none;
+    }
+  }
+
+  /* Right-align money columns: <td class="num"> */
+  .num {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+/* ==========================================================================
+   Chip
+   <span class="chip">Default</span>
+   <span class="chip chip--income">Income</span>
+   <span class="chip chip--expense">Expense</span>
+   <span class="chip" [style.--chip-color]="category.color">{{ category.name }}</span>
+   ========================================================================== */
+
+.chip {
+  --chip-color: var(--color-text-muted);
+
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: 0.125rem var(--space-3);
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1.5;
+  white-space: nowrap;
+  color: color-mix(in srgb, var(--chip-color) 75%, black);
+  background: color-mix(in srgb, var(--chip-color) 14%, transparent);
+  border-radius: var(--radius-full);
+
+  &--income {
+    --chip-color: var(--color-success);
+  }
+
+  &--expense {
+    --chip-color: var(--color-danger);
+  }
+}
