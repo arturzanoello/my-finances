@@ -1,0 +1,12 @@
+<ul>
+  @for (category of categoryService.categories(); track category.id) {
+    <li>
+      <p>{{category.id}}</p>
+      <p>{{category.name}}</p>
+      <p>{{category.color}}</p>
+      <p>{{category.icon}}</p>
+      <p>{{category.type}}</p>
+    </li>
+}
+</ul>
+

@@ -9,20 +9,20 @@ export class CategoryService {
 
   private readonly _httpClient = inject(HttpClient);
 
-  private readonly CategoriesList = signal<Category[]>([]);
+  private readonly categoriesList = signal<Category[]>([]);
 
   readonly loading = signal<boolean>(false);
 
   readonly error = signal<boolean>(false);
 
-  readonly categories = this.CategoriesList.asReadonly();
+  readonly categories = this.categoriesList.asReadonly();
 
   readonly incomeCategories = computed(() =>
-    this.CategoriesList().filter((category) => category.type === 'income'),
+    this.categoriesList().filter((category) => category.type === 'income'),
   );
 
   readonly expenseCategories = computed(() =>
-    this.CategoriesList().filter((category) => category.type === 'expense'),
+    this.categoriesList().filter((category) => category.type === 'expense'),
   );
 
   load() {
@@ -35,7 +35,7 @@ export class CategoryService {
 
     categories$.subscribe({
       next: (data) => {
-        this.CategoriesList.set(data);
+        this.categoriesList.set(data);
         this.loading.set(false);
       },
       error: (error: HttpErrorResponse) => {
@@ -49,14 +49,16 @@ export class CategoryService {
   create(newCategory: NewCategory) {
     this.error.set(false);
     this.loading.set(true);
-    const createCategory$ = this._httpClient.post<Category>(`${this.apiUrl}/categories`, {
+    const createCategory$ = this._httpClient.post<Category>(
+      `${this.apiUrl}/categories`,
       newCategory,
-    });
+    );
 
     createCategory$.subscribe({
       next: (category) => {
-        this.CategoriesList.update((categories) => [...categories, category]);
+        this.categoriesList.update((categories) => [...categories, category]);
         this.loading.set(false);
+        return 'deu boa';
       },
       error: (error: HttpErrorResponse) => {
         console.error(error);
@@ -69,13 +71,14 @@ export class CategoryService {
   update(id: number, category: Category) {
     this.error.set(false);
     this.loading.set(true);
-    const updateCategory$ = this._httpClient.put<Category>(`${this.apiUrl}/categories/${id}`, {
+    const updateCategory$ = this._httpClient.put<Category>(
+      `${this.apiUrl}/categories/${id}`,
       category,
-    });
+    );
 
     updateCategory$.subscribe({
       next: (category) => {
-        this.CategoriesList.update((categories) =>
+        this.categoriesList.update((categories) =>
           categories.map((c) => (c.id === category.id ? { ...category } : c)),
         );
         this.loading.set(false);
@@ -91,17 +94,17 @@ export class CategoryService {
   delete(id: number) {
     this.error.set(false);
     this.loading.set(true);
-    const deleteCategory$ = this._httpClient.delete(`${this.apiUrl}/categories`, {
+    const deleteCategory$ = this._httpClient.delete(`${this.apiUrl}/categories/${id}`, {
       timeout: 10000,
-      params: { id: id },
     });
 
     deleteCategory$.subscribe({
       next: () => {
-        this.CategoriesList.update((categories) =>
+        this.categoriesList.update((categories) =>
           categories.filter((category) => category.id !== id),
         );
         this.loading.set(false);
+        return 'Category deleted with success';
       },
       error: (error: HttpErrorResponse) => {
         console.error(error);
