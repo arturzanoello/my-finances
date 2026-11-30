@@ -1,0 +1,395 @@
+# My Finances — Angular Project Guide
+
+Nov 27, 2026 · @Artur
+
+## Overview
+
+You will build **My Finances**, a personal income and expense tracker in Angular 22, from scratch, writing all of the code yourself. This guide tells you **what** to build and **which concepts** to use at each step. The **how** is yours to figure out while coding.
+
+The project covers almost everything an Angular developer meets day to day: standalone components, signals, lazy-loaded routes, guards, interceptors, HttpClient, reactive and template-driven forms, pipes, directives, `@defer` and testing with Vitest.
+
+**How to use this guide**
+
+1. Read the Features, Data model and Architecture sections before opening your editor.
+2. Follow the roadmap steps in order. Each one has tasks, the concepts involved, a "done when" check and hints.
+3. Only move on once the "done when" check passes.
+4. Stuck? Read the step's hint, then the official docs at [angular.dev](https://angular.dev). A complete, tested answer key exists, but save it for the end or for when you are truly stuck.
+
+**Prerequisites:** Node 20.19+ or 22+, npm, VS Code with the Angular Language Service extension, and basic TypeScript (interfaces, types, arrow functions, async).
+
+**Estimated time:** 20 to 35 hours, across 10 steps.
+
+## Features and screens
+
+The app has 6 screens: login, a shared layout for the signed-in area, and 4 inner pages. Every inner page requires login. All user-facing text is in English and money is shown in US dollars.
+
+| Screen | Route | What it shows | Business rules |
+| --- | --- | --- | --- |
+| Login | `/login` | Email, password (with a show/hide button) and Sign in | Email required and valid; password 6+ characters. Wrong credentials show a message. After signing in, go back to the page the user tried to open. Users already signed in are sent to the dashboard. |
+| Layout (shell) | all inner pages | Header with logo, menu (Dashboard, Transactions, Categories), light/dark theme button, avatar with initials and Sign out | The current page's link is highlighted. On phones the menu becomes a ☰ button. The chosen theme survives a page refresh. |
+| Dashboard | `/dashboard` | Greeting (good morning/afternoon/evening + first name), month picker (‹ month ›), 3 cards (Income, Expenses, Balance), spending by category as bars, and the month's 5 latest transactions | Everything is filtered by the chosen month (default: current month). The Expenses card shows the % change against last month. Balance is green when positive, red when negative. Clicking a category opens the list already filtered by that category and month. |
+| Transaction list | `/transactions` | Table (date, description, category, amount, actions), filters and a totals row | Filters: text search (case- and accent-insensitive, waits 300 ms after typing stops), month, type and category. Accepts `?month=` and `?category=` in the URL. Delete asks for confirmation. An empty list shows a message and a button. |
+| Transaction form | `/transactions/new` and `/transactions/:id/edit` | Type (Expense/Income), description, amount, date, category, notes with a 0/200 counter | One component for both create and edit. Description 3 to 60 characters; amount > 0; date cannot be in the future; category required and only lists those of the chosen type. Switching type clears the category if it no longer fits. Leaving with unsaved changes asks for confirmation. |
+| Categories | `/categories` | Form (name, type, icon picked from an emoji grid, color with a live preview) and two lists: Expenses and Income | Name 2+ characters. Lists in alphabetical order, each item with its transaction count. A category in use cannot be deleted. Edit fills the form. |
+| Not found | anything else | Message and a button back home | — |
+
+**App-wide behavior**
+
+- Toast notifications in the corner for success, error and info, disappearing on their own after \~3.5 s.
+- A thin animated bar at the top while any HTTP request is in flight.
+- HTTP errors handled in one place: API down, 401 (signs out), 404 and a generic error.
+- Browser tab title in the form "Dashboard · My Finances".
+- Amounts in US dollars ($1,234.56) and dates in US format (11/27/2026).
+- Responsive: works well at 390 px wide.
+
+## Data model and fake API
+
+The backend is faked with **json-server 0.17.4**: it reads an `api/db.json` file and serves a full REST API at `http://localhost:3000`. Stick to 0.17.4, because the 1.0 beta changed the sorting parameters. The `db.json` with sample data (1 user, 7 categories and 17 transactions from Sep to Nov 2026) comes with this guide. It is data only, not code.
+
+**Entities.** This is the data contract. Write these interfaces yourself in `core/models`.
+
+| Entity | Field | Type | Notes |
+| --- | --- | --- | --- |
+| User | id | number |  |
+| User | name | string |  |
+| User | email | string |  |
+| User | password | string | only exists in db.json; never keep it in the front end |
+| Category | id | number | generated by the server |
+| Category | name | string |  |
+| Category | color | string | hex, e.g. #16a34a |
+| Category | icon | string | one emoji |
+| Category | type | 'income' \| 'expense' | a union type, not a loose string |
+| Transaction | id | number | generated by the server |
+| Transaction | description | string |  |
+| Transaction | amount | number | always positive; the type says whether it adds or subtracts |
+| Transaction | type | 'income' \| 'expense' |  |
+| Transaction | categoryId | number | points to Category.id |
+| Transaction | date | string | YYYY-MM-DD format |
+| Transaction | notes | string (optional) |  |
+
+Helper types worth creating: `TransactionType` (the union), `NewTransaction` and `NewCategory` (the entity without `id`, for creating — look up the `Omit` utility type) and `FinancialSummary` (income, expenses, balance).
+
+**Endpoints you will use**
+
+| Method | URL | Purpose |
+| --- | --- | --- |
+| GET | /users?email=X&password=Y | Fake login: an empty list means wrong credentials |
+| GET | /categories?\_sort=name | List categories alphabetically |
+| POST | /categories | Create a category (body without id) |
+| PUT | /categories/:id | Update a category |
+| DELETE | /categories/:id | Delete a category |
+| GET | /transactions?\_sort=date&\_order=desc | List transactions, newest first |
+| POST | /transactions | Create a transaction |
+| PUT | /transactions/:id | Update a transaction |
+| DELETE | /transactions/:id | Delete a transaction |
+
+**About login:** it is fake, for learning only. The front end makes up any "token" (e.g. `btoa` of id + timestamp) and keeps it in localStorage. In a real project the backend checks the password and returns a signed JWT.
+
+**Setup commands**
+
+```bash
+npx @angular/cli@22 new my-finances --style=scss --routing --ssr=false
+cd my-finances
+npm i -D json-server@0.17.4 concurrently
+```
+
+Scripts to add to `package.json`:
+
+| Script | Command | Purpose |
+| --- | --- | --- |
+| api | json-server --watch api/db.json --port 3000 | starts the API |
+| dev | concurrently "npm:api" "npm:start" | starts API + Angular together |
+
+Tip: keep a copy of the original `db.json`. json-server writes to it on every POST, PUT and DELETE, and it helps to be able to reset the sample data.
+
+## Architecture and folder structure
+
+The main rule: **components handle the screen, services handle the data**. A component never calls `HttpClient` directly. It asks a service, which talks to the API and keeps the result in a signal that every screen reads.
+
+&#91;embedded content: data path · component → service → interceptors → API\]
+
+Every request goes through the three interceptors, in this order. When the response comes back, the service updates the signal, and every screen that reads it re-renders on its own.
+
+```text
+src/app/
+├─ core/                      → one-of-a-kind app pieces (singletons)
+│  ├─ models/                 → interfaces
+│  ├─ config/                 → API URL InjectionToken, TitleStrategy
+│  ├─ services/               → auth, category, transaction, toast, loading, theme
+│  ├─ interceptors/           → auth, error, loading
+│  ├─ guards/                 → authGuard, guestGuard, unsavedChangesGuard
+│  └─ resolvers/              → initialDataResolver
+├─ shared/                    → reusable pieces, no business rules
+│  ├─ components/             → stat-card, empty-state, toasts, loading-bar
+│  ├─ pipes/                  → monthYear, initials
+│  ├─ directives/             → appSignedValue, appAutofocus
+│  └─ validators/             → notInFuture
+├─ layout/shell/              → header + menu + <router-outlet> for the signed-in area
+├─ features/                  → one folder per app area
+│  ├─ auth/login/
+│  ├─ dashboard/ (+ spending-by-category/)
+│  ├─ transactions/ (list/, form/, transactions.routes.ts)
+│  ├─ categories/
+│  └─ not-found/
+├─ app.ts                     → root component
+├─ app.config.ts              → global providers
+└─ app.routes.ts              → routes
+```
+
+**What each service owns**
+
+| Service | State (signals) | Methods |
+| --- | --- | --- |
+| AuthService | session (private); user, isLoggedIn and token (public computeds) | login(email, password), logout() |
+| CategoryService | category list; income and expense categories (computed) | load, create, update, remove, getById, ofType |
+| TransactionService | transaction list | load, create, update, remove |
+| ToastService | toast list | success, error, info, dismiss |
+| LoadingService | pending request count; isLoading (computed) | start, stop |
+| ThemeService | dark (boolean) | toggle |
+
+Pure functions worth their own file (and great to test): `calculateSummary(list)`, `sortByDate(list)`, `monthOf('2026-11-27')` → '2026-11', `currentMonth()`, `todayIso()` and `shiftMonth('2026-01', -1)` → '2025-12'.
+
+**Angular 22 conventions** (what `ng generate` already produces):
+
+- No file suffixes: `login.ts` with the class `Login`, not `login.component.ts`.
+- Every component is standalone and lists what it uses in `imports`.
+- OnPush is the default and the app is zoneless (no zone.js). In practice: **any state that changes the screen must be a signal**. Changing a plain property inside a `subscribe` does not update the screen.
+- Use `inject()` instead of constructor injection, and `input()` / `output()` instead of `@Input` / `@Output`.
+- Use the new control flow (`@if`, `@for`, `@let`, `@defer`), not `*ngIf` / `*ngFor`.
+
+## Roadmap in 10 steps
+
+Every step ends with the app running. Tick the tasks as you go. The hints point the way, but don't give the answer.
+
+### Step 1 — Setup and visual foundation (2 h)
+
+**Goal:** Angular and the API running together, with the app's look defined.
+
+- [x] Create the project with the setup commands and install json-server and concurrently
+- [x] Copy `db.json` into `api/` and add the `api` and `dev` scripts
+- [x] Delete the sample content in `app.html` and leave only a `<router-outlet />`
+- [x] In `styles.scss`, create CSS variables (colors, radius, shadow) and reusable classes: `.card`, `.button` (with variants), `.input`, `.field`, `.error`, `.table`, `.chip`, `.grid`, `.container`
+- [x] Provide `LOCALE_ID` ('en-US') and `DEFAULT_CURRENCY_CODE` ('USD') explicitly in `app.config.ts`
+- [x] Update `index.html`: `lang="en"` and the page title
+
+**Concepts:** structure of an Angular project, `main.ts` → `bootstrapApplication`, `app.config.ts` and providers, global styles vs component styles.
+
+**Done when:** `npm run dev` starts everything, `http://localhost:3000/transactions` returns JSON and `{{ 1234.5 | currency }}` shows $1,234.50.
+
+**Hints:** en-US and USD are already Angular's defaults; providing them explicitly teaches you where to change them. Switching to another locale later also needs `registerLocaleData`. Get the global CSS classes ready now so you don't have to think about looks later.
+
+### Step 2 — Models and data services (3 h)
+
+**Goal:** fetch categories and transactions from the API and keep them in signals.
+
+- [x] Write the interfaces and types from the Data model section
+- [x] Create an `InjectionToken<string>` called `API_URL` and provide `http://localhost:3000` in `app.config.ts`
+- [x] Register HttpClient with `provideHttpClient(withFetch())`
+- [x] `CategoryService`: a private signal with the list, a read-only public version, `computed` income and expense categories, and the CRUD methods
+- [ ] `TransactionService`: same pattern
+- [ ] Write the pure functions (`calculateSummary`, `sortByDate`, `monthOf`, `currentMonth`, `todayIso`)
+- [ ] Temporary check: in `App`, call `load()` and show "17 transactions" on screen
+
+**Concepts:** dependency injection, `@Injectable({ providedIn: 'root' })`, `inject()`, `signal`, `computed`, `asReadonly()`, immutable updates with `update()`, Observable, `pipe` and `tap`.
+
+**Done when:** the count shows up and creating a transaction in code adds it to the signal without reloading the list.
+
+**Hints:** service methods return the Observable and use `tap` to update the signal; the caller does the `subscribe`. Never `push` into the signal's array: create a new one (`[...list, created]`). A `Map` by id inside a `computed` makes `getById` instant.
+
+### Step 3 — Routes and layout (3 h)
+
+**Goal:** move between (still empty) pages inside a shared layout.
+
+- [ ] Generate the page components with `ng g c` (they can just show their title for now)
+- [ ] Create the `Shell` with header, menu and its own `<router-outlet>`
+- [ ] In `app.routes.ts`: `/login` on its own; the `Shell` at `''` with child routes (dashboard, transactions, categories); `''` redirects to dashboard; `**` goes to Not found
+- [ ] Use `loadComponent` for every page and `loadChildren` for a `transactions.routes.ts` file with list, new and `:id/edit`
+- [ ] Highlight the active link with `routerLinkActive`
+- [ ] Give each route a `title` and write a `TitleStrategy` that appends " · My Finances"
+- [ ] Turn on `withComponentInputBinding()` in `provideRouter`
+
+**Concepts:** child routes, lazy loading, `RouterLink`, `RouterLinkActive`, wildcard route, swappable strategies through DI (`{ provide, useClass }`).
+
+**Done when:** the menu navigates without a full reload, the tab title changes and `npm run build` lists several "Lazy chunk files", one per screen.
+
+**Hints:** the `TitleStrategy` is a class that extends `TitleStrategy` and overrides `updateTitle`; the `buildTitle(snapshot)` method already gives you the route's title.
+
+### Step 4 — Authentication (4 h)
+
+**Goal:** working login, a protected inner area and a session that survives a refresh.
+
+- [ ] `AuthService`: a session signal (user + token) initialized from localStorage; public computeds `user`, `isLoggedIn` and `token`
+- [ ] `login()`: GET `/users` with email and password; an empty list throws "Invalid email or password."; on success drop the password, make the token, save it and update the signal
+- [ ] `logout()`: clears everything and navigates to `/login`
+- [ ] Login screen with a reactive form, validation, error messages, a show-password button and a "Signing in…" state
+- [ ] `authGuard` (functional): when signed out, redirect to `/login?returnUrl=<url>`
+- [ ] `guestGuard`: signed-in users don't see the login page
+- [ ] After signing in, navigate to `returnUrl` (received as an `input()`) or `/dashboard`
+- [ ] In the Shell: avatar with initials (`initials` pipe) and a Sign out button
+
+**Concepts:** `CanActivateFn`, `UrlTree`, `Router.createUrlTree`, query params as inputs, `ReactiveFormsModule`, `NonNullableFormBuilder`, `Validators`, `markAllAsTouched`, RxJS `map` and `tap`, custom pipe.
+
+**Done when:** opening `/categories` while signed out leads to login and, after signing in, back to `/categories`. A refresh keeps the session. A wrong password shows the message.
+
+**Hints:** the guard returns `true` or a `UrlTree`; it never calls `navigate`. Use `HttpParams` for the login query params. In the initials pipe, think about short words like "de" or "van" in names.
+
+### Step 5 — Interceptors and global feedback (3 h)
+
+**Goal:** handle auth, errors and loading in one place, without repeating code in services.
+
+- [ ] `ToastService` (a list in a signal, auto-dismiss with `setTimeout`) and a `Toasts` component that renders the list
+- [ ] `LoadingService` with a counter and a `LoadingBar` component
+- [ ] `authInterceptor`: adds `Authorization: Bearer <token>` when there is a token
+- [ ] `errorInterceptor`: status 0 (API down), 401 (signs out), 404 and anything else become a toast; the error is still rethrown
+- [ ] `loadingInterceptor`: increments at the start and decrements when done, on success or error
+- [ ] Register all three with `withInterceptors([...])`, paying attention to the order
+- [ ] Write an `initialDataResolver` that loads categories and transactions in parallel, and put it on the Shell route
+- [ ] Put `<app-loading-bar />` and `<app-toasts />` in the root component
+
+**Concepts:** `HttpInterceptorFn`, request immutability (`req.clone`), `catchError`, `throwError`, `finalize`, `ResolveFn`, `forkJoin`.
+
+**Done when:** with the API stopped, "Couldn't reach the API" appears; in DevTools (Network tab) requests carry the Authorization header; the bar shows at the top while loading.
+
+**Hints:** why a counter and not a boolean for loading? Think of two requests at the same time. The resolver returns the `forkJoin` with a `map(() => true)`.
+
+### Step 6 — Dashboard (3 h)
+
+**Goal:** the month's summary, all derived from a single month signal.
+
+- [ ] A `selectedMonth` signal (default: current month), ‹ › buttons and an `<input type="month">`
+- [ ] A chain of `computed`: the month's transactions → summary → last month's summary → % change in expenses
+- [ ] A presentational `StatCard` component: takes title, amount, icon and variant via `input()`, with the footer coming through `<ng-content />`
+- [ ] An `appSignedValue` directive: takes a number and applies the green (> 0) or red (< 0) class to the element
+- [ ] A `monthYear` pipe: '2026-11' → "November 2026"
+- [ ] A time-of-day greeting with the user's first name
+- [ ] The 5 latest transactions with the category's icon and name, using `@for` + `@empty` + `@let`
+
+**Concepts:** container vs presentational components, `input()` and `input.required()`, content projection, attribute directive with `host`, pure pipe, `@let`.
+
+**Done when:** November 2026 shows Income $6,150.00, Expenses $2,715.10 and Balance $3,434.90 (with the original `db.json`). Going back to October changes everything with no new API call.
+
+**Hints:** the directive doesn't need `ElementRef`: the `host` object in the decorator binds `[class.something]` to a `computed`. To add or subtract months without breaking at year boundaries, let `new Date(year, month - 1 + delta, 1)` do the math. Careful: a 0% change is a valid value, not "no data".
+
+### Step 7 — Spending by category (2 h)
+
+**Goal:** a bar chart made only of HTML/CSS that talks to its parent.
+
+- [ ] A child component `SpendingByCategory` with `input.required<Transaction[]>()` (the month's expenses)
+- [ ] Group by category, sum, compute the percentage and sort from largest to smallest
+- [ ] Render each row with name, amount, % and a bar with proportional width in the category's color
+- [ ] An `output<number>()` that emits the clicked category's id
+- [ ] In the parent, on that event, navigate to `/transactions?category=ID&month=YYYY-MM`
+- [ ] Wrap the component in `@defer (on viewport)` with a `@placeholder`
+
+**Concepts:** parent ⇄ child communication with `input()` / `output()`, style bindings (`[style.width.%]`), `@defer` and component lazy loading, `Router.navigate` with `queryParams`.
+
+**Done when:** clicking "Housing" in October opens the list with 1 transaction (Rent). In the build output, `spending-by-category` shows up as its own chunk.
+
+**Hints:** a `Map<number, number>` makes grouping easy. Use the `percent` pipe to show the percentage.
+
+### Step 8 — Transaction list with filters (4 h)
+
+**Goal:** a filterable table that also takes filters from the URL.
+
+- [ ] Receive `month` and `category` from the URL as `input()` (query params)
+- [ ] Filters as signals: month and category start from the inputs via `linkedSignal`; type and search are plain signals
+- [ ] Bind the fields with `[(ngModel)]` straight to the signals; in the category select, use `[ngValue]` to keep it a number
+- [ ] Search that waits 300 ms: signal → Observable → `debounceTime` → signal
+- [ ] Search that ignores case and accents ("cafe" finds "Café")
+- [ ] A `computed` with the filtered list, another with the filtered total; a "Clear" button only while a filter is active
+- [ ] Table with a colored category chip, signed and colored amount, edit links and a delete button with `confirm`
+- [ ] A reusable `EmptyState` component for empty lists
+
+**Concepts:** `linkedSignal`, `FormsModule` and two-way binding with signals, `toObservable` and `toSignal` (RxJS interop), `debounceTime`, `distinctUntilChanged`.
+
+**Done when:** typing "grocer" shows 3 rows, only after you stop typing. `/transactions?month=2026-10&category=3` opens already filtered. Delete removes the row without reloading.
+
+**Hints:** to strip accents, look up `String.prototype.normalize('NFD')`. `toObservable` and `toSignal` live in `@angular/core/rxjs-interop`.
+
+### Step 9 — Transaction form (4 h)
+
+**Goal:** a typed form that creates and edits, with full validation.
+
+- [ ] A typed reactive form with `NonNullableFormBuilder`: type, description, amount, categoryId, date, notes
+- [ ] Built-in validators (`required`, `minLength`, `maxLength`, `min`) and one of your own: `notInFuture`
+- [ ] Type as a radio styled like two buttons; categories filtered by type (valueChanges → `toSignal` → `computed`)
+- [ ] When the type changes, reset the category if it belongs to the other type (subscription with `takeUntilDestroyed`)
+- [ ] Edit mode: receive the route `id` as an `input()` and fill the form in `ngOnInit`
+- [ ] Per-field error messages, a notes counter and a "Saving…" button
+- [ ] On save: toast and back to the list
+- [ ] A `CanDeactivate` guard that asks before leaving with unsaved changes, based on a `HasUnsavedChanges` interface
+- [ ] An `appAutofocus` directive on the first field
+
+**Concepts:** typed reactive forms, `ValidatorFn`, `getRawValue()`, `valueChanges`, `takeUntilDestroyed` and `DestroyRef`, the `ngOnInit` hook, `CanDeactivateFn`, `afterNextRender`.
+
+**Done when:** saving empty shows 3 errors; a 2030 date shows "Date can't be in the future"; edit opens pre-filled; leaving without saving asks; leaving right after opening an edit (untouched) doesn't ask.
+
+**Hints:** to fill the form in edit mode, prefer `form.reset(values)` over `patchValue`: reset leaves the form "pristine" so the guard doesn't complain for nothing. Why is `id` available in `ngOnInit` but not in the constructor? That's a good one to research.
+
+### Step 10 — Categories, theme and polish (4 h)
+
+**Goal:** finish the category CRUD with a different form style and polish the app.
+
+- [ ] A template-driven form (`#form="ngForm"`, `ngModel` bound to signals, `required`, `minlength`) to create and edit categories
+- [ ] A grid of clickable emojis for the icon, a color picker and a preview chip
+- [ ] Expense and income lists with usage counts; block deleting a category in use
+- [ ] Keep alphabetical order after creating or renaming
+- [ ] `ThemeService`: a `dark` signal (starts from localStorage or the OS preference) and an `effect` that sets the class on `<html>` and saves it
+- [ ] Dark-theme CSS variables in `:root.dark-theme`
+- [ ] Responsive menu (☰) below 760 px
+- [ ] Smooth page transitions with `withViewTransitions()`
+
+**Concepts:** template-driven vs reactive forms, `NgForm`, `effect` (and when NOT to use it), `localeCompare`, `matchMedia`, media queries.
+
+**Done when:** creating "Gym" puts it in the right spot in the list; trying to delete "Groceries" says it's in use; the dark theme survives a refresh; the app works at 390 px wide.
+
+**Hints:** `computed` is for calculating values; `effect` is for syncing with the outside world (DOM, localStorage). If you're using an `effect` to set another signal, you probably wanted a `computed`.
+
+## Tests, extra challenges and references
+
+### Tests (Vitest, already set up)
+
+Run with `npm test`. Write at least these four files, about 14 tests in total:
+
+| File | What to test | Technique |
+| --- | --- | --- |
+| pipes.spec.ts | `monthYear` (spelled out, full date, invalid value) and `initials` (multi-word name, single name, empty) | Create the pipe with `new` and call `transform`, no TestBed |
+| transaction.service.spec.ts | `calculateSummary`, `sortByDate` without mutating the original, `load()` fills the signal, `remove()` takes the item out of the signal | `provideHttpClientTesting` + `HttpTestingController` (`expectOne`, `flush`, `verify`) |
+| auth.guard.spec.ts | Signed in passes; signed out becomes `/login?returnUrl=...` | An AuthService stand-in with `useValue` + `TestBed.runInInjectionContext` |
+| app.spec.ts | The root component is created and has `router-outlet` and `app-toasts` | `TestBed.createComponent` + `provideRouter([])` |
+
+**Final project checklist**
+
+- [ ] `npm run build` with no errors or budget warnings
+- [ ] `npm test` all green
+- [ ] No errors in the browser console while using the app
+- [ ] Every "done when" check from the 10 steps confirmed
+
+### Challenges for later
+
+From easiest to hardest:
+
+1. Sync the list's filters with the URL, so links are shareable and the Back button works.
+2. Replace the CSS bars with a real chart (Chart.js or ng2-charts) and add the balance trend month by month.
+3. Export the filtered transactions to CSV.
+4. Budgets per category: set a monthly limit and show how much has been used.
+5. Rewrite data fetching with `httpResource` instead of HttpClient + signal.
+6. Rebuild the transaction form with Signal Forms, Angular's new forms API, and compare it with the reactive version.
+7. Recurring transactions (rent every month) and installments.
+8. End-to-end tests with Playwright covering sign in → create a transaction → see it on the dashboard.
+9. Swap json-server for a real backend (Node/Express, NestJS or Spring) with real JWTs.
+10. Turn it into an installable PWA that works offline.
+
+### Answer key
+
+A complete version of this project exists, tested (clean build, 14 tests passing, every screen checked in the browser), with teaching comments in every file. Its code and comments are currently in Portuguese; it can be translated to match this guide. Ask for it when you finish, to compare solutions, or when you're stuck on a specific step, in which case you can ask for just that step's file.
+
+### References
+
+- [Signals](https://angular.dev/guide/signals) — signal, computed, effect, linkedSignal
+- [Routing](https://angular.dev/guide/routing) — routes, lazy loading, guards, resolvers
+- [Forms](https://angular.dev/guide/forms) — reactive and template-driven
+- [HttpClient](https://angular.dev/guide/http) — requests and interceptors
+- [@defer](https://angular.dev/guide/templates/defer) — deferred component loading
+- [Testing](https://angular.dev/guide/testing) — TestBed and service tests
+- [json-server](https://github.com/typicode/json-server/tree/v0.17.4) — docs for version 0.17.4 (filters, `_sort`, `_order`)
