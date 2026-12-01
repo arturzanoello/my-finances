@@ -1,0 +1,22 @@
+<header>
+  <div class="container">
+    <a routerLink="/" class="brand">
+      <span class="coin"></span>
+      my finances
+    </a>
+
+    <nav>
+      <a
+        routerLink="/"
+        routerLinkActive="active"
+        [routerLinkActiveOptions]="{ exact: true }"
+        ariaCurrentWhenActive="page"
+      >
+        Categories
+      </a>
+      <a routerLink="/transactions" routerLinkActive="active" ariaCurrentWhenActive="page">
+        Transactions
+      </a>
+    </nav>
+  </div>
+</header>

@@ -1,0 +1,18 @@
+@if(loading()){
+  <p>Loading...</p>
+} @else if (error()) {
+  <p>Error</p>
+} @else {
+  <ul>
+    @for (transaction of transactionService.transactions(); track transaction.id ) {
+      <li>{{transaction.id}}</li>
+      <li>{{transaction.type}}</li>
+      <li>{{transaction.date}}</li>
+      <li>{{transaction.amount}}<li>
+      <li>{{transaction.description}}</li>
+      <li>{{transaction.notes}}</li>
+    } @empty {
+      <li>Transactions are empty</li>
+    }
+  </ul>
+}

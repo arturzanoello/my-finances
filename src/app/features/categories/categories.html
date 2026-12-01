@@ -1,4 +1,9 @@
-<ul>
+@if(loading()){
+  <p>Loading...</p>
+} @else if(error()){
+  <p>Error</p>
+} @else {
+  <ul>
   @for (category of categoryService.categories(); track category.id) {
     <li>
       <p>{{category.id}}</p>
@@ -7,6 +12,9 @@
       <p>{{category.icon}}</p>
       <p>{{category.type}}</p>
     </li>
+  } @empty {
+    <li>No categories found</li>
+  }
+  </ul>
 }
-</ul>
 

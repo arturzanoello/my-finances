@@ -2,6 +2,7 @@ import { inject, Service, signal, computed } from '@angular/core';
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { Category, NewCategory } from '../models/category';
 import { API_URL } from '../configs/config';
+import { Observable, tap } from 'rxjs';
 
 @Service()
 export class CategoryService {
@@ -10,10 +11,6 @@ export class CategoryService {
   private readonly _httpClient = inject(HttpClient);
 
   private readonly categoriesList = signal<Category[]>([]);
-
-  readonly loading = signal<boolean>(false);
-
-  readonly error = signal<boolean>(false);
 
   readonly categories = this.categoriesList.asReadonly();
 
@@ -25,92 +22,46 @@ export class CategoryService {
     this.categoriesList().filter((category) => category.type === 'expense'),
   );
 
-  load() {
-    this.error.set(false);
-    this.loading.set(true);
-    const categories$ = this._httpClient.get<Category[]>(`${this.apiUrl}/categories`, {
-      params: { _sort: 'name' },
-      timeout: 10000,
-    });
-
-    categories$.subscribe({
-      next: (data) => {
-        this.categoriesList.set(data);
-        this.loading.set(false);
-      },
-      error: (error: HttpErrorResponse) => {
-        console.error(error);
-        this.error.set(true);
-        this.loading.set(false);
-      },
-    });
+  load(): Observable<Category[]> {
+    return this._httpClient
+      .get<Category[]>(`${this.apiUrl}/categories`, {
+        params: { _sort: 'name' },
+        timeout: 10000,
+      })
+      .pipe(tap((categories) => this.categoriesList.set(categories)));
   }
 
-  create(newCategory: NewCategory) {
-    this.error.set(false);
-    this.loading.set(true);
-    const createCategory$ = this._httpClient.post<Category>(
-      `${this.apiUrl}/categories`,
-      newCategory,
-    );
-
-    createCategory$.subscribe({
-      next: (category) => {
-        this.categoriesList.update((categories) => [...categories, category]);
-        this.loading.set(false);
-        return 'deu boa';
-      },
-      error: (error: HttpErrorResponse) => {
-        console.error(error);
-        this.error.set(true);
-        this.loading.set(false);
-      },
-    });
+  getById(id: number) {
+    return computed(() => this.categoriesList().find((c) => c.id === id));
   }
 
-  update(id: number, category: Category) {
-    this.error.set(false);
-    this.loading.set(true);
-    const updateCategory$ = this._httpClient.put<Category>(
-      `${this.apiUrl}/categories/${id}`,
-      category,
-    );
-
-    updateCategory$.subscribe({
-      next: (category) => {
-        this.categoriesList.update((categories) =>
-          categories.map((c) => (c.id === category.id ? { ...category } : c)),
-        );
-        this.loading.set(false);
-      },
-      error: (error: HttpErrorResponse) => {
-        console.error(error);
-        this.error.set(true);
-        this.loading.set(false);
-      },
-    });
+  create(newCategory: NewCategory): Observable<Category> {
+    return this._httpClient
+      .post<Category>(`${this.apiUrl}/categories`, newCategory)
+      .pipe(tap((created) => this.categoriesList.update((categories) => [...categories, created])));
   }
 
-  delete(id: number) {
-    this.error.set(false);
-    this.loading.set(true);
-    const deleteCategory$ = this._httpClient.delete(`${this.apiUrl}/categories/${id}`, {
-      timeout: 10000,
-    });
+  update(id: number, category: Category): Observable<Category> {
+    return this._httpClient
+      .put<Category>(`${this.apiUrl}/categories/${id}`, category)
+      .pipe(
+        tap((updated) =>
+          this.categoriesList.update((categories) =>
+            categories.map((c) => (c.id === updated.id ? updated : c)),
+          ),
+        ),
+      );
+  }
 
-    deleteCategory$.subscribe({
-      next: () => {
-        this.categoriesList.update((categories) =>
-          categories.filter((category) => category.id !== id),
-        );
-        this.loading.set(false);
-        return 'Category deleted with success';
-      },
-      error: (error: HttpErrorResponse) => {
-        console.error(error);
-        this.error.set(true);
-        this.loading.set(false);
-      },
-    });
+  delete(id: number): Observable<void> {
+    return this._httpClient
+      .delete<void>(`${this.apiUrl}/categories/${id}`, {
+        timeout: 10000,
+      })
+      .pipe(
+        tap(() =>
+          this.categoriesList.update((categories) => categories.filter((c) => c.id !== id)),
+        ),
+      );
   }
 }
