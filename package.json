@@ -8,7 +8,9 @@
     "watch": "ng build --watch --configuration development",
     "test": "ng test",
     "api": "json-server --watch api/db.json --port 3000",
-    "dev": "concurrently npm:api npm:start"
+    "dev": "concurrently npm:api npm:start",
+    "server": "npm --prefix server run dev",
+    "dev:server": "concurrently npm:server npm:start"
   },
   "private": true,
   "packageManager": "npm@11.12.1",

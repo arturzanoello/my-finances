@@ -1,5 +1,5 @@
 import { Component, inject, signal } from '@angular/core';
-import { CategoryService } from '../../core/services/category.service';
+import { CategoryService } from '../../core/services/category';
 import { DestroyRef } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { finalize } from 'rxjs';
