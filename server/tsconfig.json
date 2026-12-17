@@ -1,0 +1,19 @@
+{
+  // O Node 24 executa arquivos .ts direto ("type stripping"): ele só apaga os tipos e roda.
+  // Por isso o tsc aqui serve apenas para checar tipos (npm run typecheck), sem gerar JavaScript.
+  "compilerOptions": {
+    "target": "es2024",
+    "module": "nodenext",
+    "moduleResolution": "nodenext",
+    "types": ["node"],
+    "strict": true,
+    "noEmit": true,
+    "skipLibCheck": true,
+
+    // Regras exigidas pelo type stripping do Node:
+    "allowImportingTsExtensions": true, // imports com ".ts" no final
+    "erasableSyntaxOnly": true, // nada de enum, namespace ou "constructor(private x)"
+    "verbatimModuleSyntax": true // imports só de tipo precisam de "import type"
+  },
+  "include": ["src"]
+}
