@@ -1,20 +1,34 @@
-@if(loading()){
-  <p>Loading...</p>
-} @else if(error()){
-  <p>Error</p>
+@if (loading()) {
+  <p class="categories-status">Loading categories…</p>
+} @else if (errorMessage()) {
+  <p class="categories-status categories-status--error" role="alert">{{ errorMessage() }}</p>
 } @else {
-  <ul>
-  @for (category of categoryService.categories(); track category.id) {
-    <li>
-      <p>{{category.id}}</p>
-      <p>{{category.name}}</p>
-      <p>{{category.color}}</p>
-      <p>{{category.icon}}</p>
-      <p>{{category.type}}</p>
-    </li>
-  } @empty {
-    <li>No categories found</li>
-  }
-  </ul>
-}
+  <button (click)="openForm()">Open Modal</button>
+  <div class="books">
+    <section class="book" aria-labelledby="income-title">
+      <h2 class="book__title" id="income-title">Income</h2>
+      <ul class="book__list">
+        @for (category of _categoryService.incomeCategories(); track category.id) {
+          <li class="book__row">
+            <app-category [category]="category" />
+          </li>
+        } @empty {
+          <li class="categories-status book__empty">No income categories yet.</li>
+        }
+      </ul>
+    </section>
 
+    <section class="book" aria-labelledby="expenses-title">
+      <h2 class="book__title" id="expenses-title">Expenses</h2>
+      <ul class="book__list">
+        @for (category of _categoryService.expenseCategories(); track category.id) {
+          <li class="book__row">
+            <app-category [category]="category" />
+          </li>
+        } @empty {
+          <li class="categories-status book__empty">No expense categories yet.</li>
+        }
+      </ul>
+    </section>
+  </div>
+}

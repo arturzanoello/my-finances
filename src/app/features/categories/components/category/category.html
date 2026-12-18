@@ -1,0 +1,8 @@
+@if (category(); as category) {
+  <div class="category" [style.--category-color]="category.color">
+    <span class="category__icon" aria-hidden="true">{{ category.icon }}</span>
+    <span class="category__name">
+      <span class="category__marker">{{ category.name }}</span>
+    </span>
+  </div>
+}

@@ -1,4 +1,4 @@
-export interface Category {
+export interface ICategory {
   id: number;
   name: string;
   color: string;
@@ -6,4 +6,4 @@ export interface Category {
   type: 'income' | 'expense';
 }
 
-export type NewCategory = Omit<Category, 'id'>;
+export type NewCategory = Omit<ICategory, 'id'>;

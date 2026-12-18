@@ -1,6 +1,6 @@
 import { inject, Service, signal, computed } from '@angular/core';
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
-import { Category, NewCategory } from '../models/category';
+import { ICategory, NewCategory } from '../models/category';
 import { API_URL } from '../configs/config';
 import { Observable, tap } from 'rxjs';
 
@@ -10,7 +10,7 @@ export class CategoryService {
 
   private readonly _httpClient = inject(HttpClient);
 
-  private readonly categoriesList = signal<Category[]>([]);
+  private readonly categoriesList = signal<ICategory[]>([]);
 
   readonly categories = this.categoriesList.asReadonly();
 
@@ -22,9 +22,9 @@ export class CategoryService {
     this.categoriesList().filter((category) => category.type === 'expense'),
   );
 
-  load(): Observable<Category[]> {
+  load(): Observable<ICategory[]> {
     return this._httpClient
-      .get<Category[]>(`${this.apiUrl}/categories`, {
+      .get<ICategory[]>(`${this.apiUrl}/categories`, {
         params: { _sort: 'name' },
         timeout: 10000,
       })
@@ -35,15 +35,15 @@ export class CategoryService {
     return computed(() => this.categoriesList().find((c) => c.id === id));
   }
 
-  create(newCategory: NewCategory): Observable<Category> {
+  create(newCategory: NewCategory): Observable<ICategory> {
     return this._httpClient
-      .post<Category>(`${this.apiUrl}/categories`, newCategory)
+      .post<ICategory>(`${this.apiUrl}/categories`, newCategory)
       .pipe(tap((created) => this.categoriesList.update((categories) => [...categories, created])));
   }
 
-  update(id: number, category: Category): Observable<Category> {
+  update(id: number, category: ICategory): Observable<ICategory> {
     return this._httpClient
-      .put<Category>(`${this.apiUrl}/categories/${id}`, category)
+      .put<ICategory>(`${this.apiUrl}/categories/${id}`, category)
       .pipe(
         tap((updated) =>
           this.categoriesList.update((categories) =>

@@ -1,15 +1,17 @@
 import { HttpClient } from '@angular/common/http';
-import { inject, Service } from '@angular/core';
-import { IAuthSuccessResponse } from '../models/user';
+import { inject, Service, signal } from '@angular/core';
+import { IAuthSuccessResponse, User } from '../models/user';
 import { AuthTokenService } from './auth-token';
 import { tap } from 'rxjs';
-import { Router } from '@angular/router';
 
 @Service()
 export class AuthService {
   private readonly _httpClient = inject(HttpClient);
-  private readonly router = inject(Router);
   private readonly _authToken = inject(AuthTokenService);
+
+  private readonly user = signal<User | undefined>(undefined);
+
+  readonly userInfo = this.user.asReadonly();
 
   login(email: string, password: string) {
     return this._httpClient
@@ -17,7 +19,10 @@ export class AuthService {
         email,
         password,
       })
-      .pipe(tap((user) => this._authToken.saveToken(user.token)));
+      .pipe(
+        tap((user) => this.user.set(user.user)),
+        tap((user) => this._authToken.saveToken(user.token)),
+      );
   }
 
   register(name: string, email: string, password: string) {
@@ -27,6 +32,14 @@ export class AuthService {
         email,
         password,
       })
-      .pipe(tap((user) => this._authToken.saveToken(user.token)));
+      .pipe(
+        tap((user) => this.user.set(user.user)),
+        tap((user) => this._authToken.saveToken(user.token)),
+      );
+  }
+
+  logout() {
+    this.user.set(undefined);
+    this._authToken.removeToken();
   }
 }

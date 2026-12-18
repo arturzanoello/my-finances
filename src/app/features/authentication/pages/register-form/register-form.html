@@ -1,1 +1,64 @@
-<p>register-form works!</p>
+@let name = registerForm.name();
+@let email = registerForm.email();
+@let password = registerForm.password();
+
+<div class="auth-form">
+  <header class="auth-form__head">
+    <h1 class="auth-form__title">Start tracking your money</h1>
+    <p class="auth-form__lede">All it takes is your name, an email and a password.</p>
+  </header>
+
+  <div class="auth-field">
+    <label class="auth-field__label" for="register-name">Name</label>
+    <input
+      [formField]="registerForm.name"
+      class="auth-field__input"
+      id="register-name"
+      type="text"
+      autocomplete="name"
+    />
+    @if(name.invalid() && name.touched()){
+      <p class="error">{{ name.errors()[0].message}}</p>
+    }
+  </div>
+
+
+
+  <div class="auth-field">
+    <label class="auth-field__label" for="register-email">Email</label>
+    <input
+      [formField]="registerForm.email"
+      class="auth-field__input"
+      id="register-email"
+      type="email"
+      inputmode="email"
+      autocomplete="email"
+      placeholder="you@example.com"
+    />
+    @if(email.invalid() && email.touched()){
+      <p class="error">{{ email.errors()[0].message}}</p>
+    }
+  </div>
+
+
+  <div class="auth-field">
+    <label class="auth-field__label" for="register-password">Password</label>
+    <input
+      [formField]="registerForm.password"
+      class="auth-field__input"
+      id="register-password"
+      type="password"
+      autocomplete="new-password"
+    />
+    @if(password.invalid() && password.touched()){
+      <p class="error">{{ password.errors()[0].message}}</p>
+    }
+  </div>
+
+  <button class="auth-form__submit" type="submit" (click)="register()">Create account</button>
+
+  @if(errorMessage()){
+    <p class="error">{{ errorMessage() }}</p>
+  }
+
+</div>

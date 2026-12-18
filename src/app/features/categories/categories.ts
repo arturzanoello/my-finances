@@ -1,32 +1,31 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, computed, inject } from '@angular/core';
 import { CategoryService } from '../../core/services/category';
-import { DestroyRef } from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { finalize } from 'rxjs';
+import { rxResource } from '@angular/core/rxjs-interop';
+import { setErrorMessage } from '../../shared/utils/set-error-message';
+import { Category } from './components/category/category';
+import { Dialog } from '@angular/cdk/dialog';
+import { ICategory } from '../../core/models/category';
+import { CategoryForm } from './components/category-form/category-form';
 
 @Component({
-  imports: [],
+  imports: [Category],
   selector: 'app-categories',
   styleUrl: './categories.scss',
   templateUrl: './categories.html',
 })
 export class Categories {
-  protected readonly categoryService = inject(CategoryService);
+  protected readonly _categoryService = inject(CategoryService);
+  private readonly _dialog = inject(Dialog);
 
-  readonly destroyRef = inject(DestroyRef);
+  categoryResource = rxResource({
+    stream: () => this._categoryService.load(),
+  });
 
-  readonly loading = signal(false);
+  loading = computed(() => this.categoryResource.isLoading());
 
-  readonly error = signal(false);
+  errorMessage = computed(() => setErrorMessage(this.categoryResource.error()));
 
-  ngOnInit() {
-    this.loading.set(true);
-    this.categoryService
-      .load()
-      .pipe(
-        finalize(() => this.loading.set(false)),
-        takeUntilDestroyed(this.destroyRef),
-      )
-      .subscribe({ error: () => this.error.set(true) });
+  openForm(category?: ICategory) {
+    this._dialog.open(CategoryForm, { data: category });
   }
 }

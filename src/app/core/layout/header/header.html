@@ -1,22 +1,30 @@
-<header>
-  <div class="container">
-    <a routerLink="/" class="brand">
-      <span class="coin"></span>
-      my finances
-    </a>
+<header class="topbar">
+  <a class="brand" routerLink="/">
+    <span class="brand__coin" aria-hidden="true"></span>my finances
+  </a>
 
-    <nav>
-      <a
-        routerLink="/"
-        routerLinkActive="active"
-        [routerLinkActiveOptions]="{ exact: true }"
-        ariaCurrentWhenActive="page"
-      >
-        Categories
-      </a>
-      <a routerLink="/transactions" routerLinkActive="active" ariaCurrentWhenActive="page">
-        Transactions
-      </a>
-    </nav>
-  </div>
+  <nav class="nav" aria-label="Main">
+    <a
+      class="nav__link"
+      routerLink="/"
+      routerLinkActive="is-active"
+      [routerLinkActiveOptions]="{ exact: true }"
+      ariaCurrentWhenActive="page"
+      >Categories</a
+    >
+    <a
+      class="nav__link"
+      routerLink="/transactions"
+      routerLinkActive="is-active"
+      ariaCurrentWhenActive="page"
+      >Transactions</a
+    >
+  </nav>
+
+  <button class="logout" type="button" aria-label="Sign out" title="Sign out" (click)="logout()">
+    <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false">
+      <path d="M9 20H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h3" />
+      <path d="M16 17l5-5-5-5M21 12H9" />
+    </svg>
+  </button>
 </header>

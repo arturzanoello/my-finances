@@ -1,26 +1,52 @@
-header {
-  background: #4338ca;
-  color: #fff;
+// Same ledger palette as the authentication screen
+:host {
+  --paper: #e6eedc;
+  --rule-strong: #8fae8c;
+  --ink: #163829;
+  --ink-soft: #4a6353;
+
+  display: block;
+  font-family: 'Archivo', system-ui, sans-serif;
 }
 
-.container {
-  display: flex;
-  justify-content: space-between;
-  height: 3.5rem;
+// Full-bleed bar. The gutter comes from the shell so the brand and the page
+// content start on the same vertical line.
+// Phones: brand + sign out on top, sections as tabs underneath.
+.topbar {
+  display: grid;
+  grid-template-areas:
+    'brand logout'
+    'nav nav';
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  padding-inline: var(--shell-gutter, clamp(1rem, 4vw, 3rem));
+  color: var(--ink);
+  background: var(--paper);
+  // Bottom rule drawn inside so the active tab's double rule can sit on it
+  box-shadow: inset 0 -1px 0 var(--rule-strong);
+
+  @media (min-width: 640px) {
+    grid-template-areas: 'brand nav logout';
+    grid-template-columns: auto 1fr auto;
+    column-gap: clamp(2rem, 5vw, 4rem);
+    min-height: 4rem;
+  }
 }
 
 .brand {
+  grid-area: brand;
   display: flex;
   align-items: center;
   gap: 0.5rem;
+  min-height: 3.5rem;
   font-size: 1.125rem;
   font-weight: 700;
   letter-spacing: -0.02em;
-  color: #fff;
+  color: inherit;
   text-decoration: none;
 }
 
-.coin {
+.brand__coin {
   width: 1.25rem;
   height: 1.25rem;
   border-radius: 50%;
@@ -30,41 +56,103 @@ header {
     2px 2px 0 #d97706;
 }
 
-nav {
+.nav {
+  grid-area: nav;
+  align-self: stretch;
   display: flex;
-  gap: 1.5rem;
+  gap: 1.75rem;
+  overflow-x: auto;
+  scrollbar-width: none;
 }
 
-nav a {
+.nav__link {
+  position: relative;
   display: flex;
   align-items: center;
-  padding-top: 3px;
-  border-bottom: 3px solid transparent;
+  min-height: 2.75rem;
   font-size: 0.9375rem;
-  font-weight: 500;
-  color: rgb(255 255 255 / 0.7);
+  font-weight: 600;
+  white-space: nowrap;
+  color: var(--ink-soft);
   text-decoration: none;
+  transition: color 150ms ease;
+
+  // Active section carries the ledger's double rule, as the auth tabs do
+  &::after {
+    content: '';
+    position: absolute;
+    inset-inline: 0;
+    bottom: 0;
+    height: 6px;
+    border-block: 2px solid currentColor;
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 250ms ease;
+  }
+
+  &:hover,
+  &.is-active {
+    color: var(--ink);
+  }
+
+  &.is-active::after {
+    transform: scaleX(1);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--ink);
+    outline-offset: -2px;
+    border-radius: 2px;
+  }
+}
+
+.logout {
+  grid-area: logout;
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  // Pull the 44px hit area out so the glyph itself lines up with the gutter
+  margin-right: -0.75rem;
+  padding: 0;
+  color: var(--ink-soft);
+  background: none;
+  border: 0;
+  border-radius: 4px;
+  cursor: pointer;
+  transition:
+    color 150ms ease,
+    background-color 150ms ease;
+
+  svg {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.75;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
 
   &:hover {
-    color: #fff;
+    color: var(--ink);
+    background: color-mix(in srgb, var(--ink) 8%, transparent);
   }
 
-  &.active {
-    color: #fff;
-    border-bottom-color: #fbbf24;
+  &:focus-visible {
+    outline: 2px solid var(--ink);
+    outline-offset: 0;
   }
 }
 
-a:focus-visible {
-  outline-color: #fbbf24;
+.brand:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 4px;
+  border-radius: 2px;
 }
 
-@media (max-width: 480px) {
-  nav {
-    gap: 1rem;
-  }
-
-  nav a {
-    font-size: 0.875rem;
+@media (prefers-reduced-motion: reduce) {
+  .nav__link,
+  .nav__link::after,
+  .logout {
+    transition: none;
   }
 }

@@ -1,0 +1,50 @@
+@let email = authForm.email();
+@let password = authForm.password();
+
+<div class="auth-form">
+  <header class="auth-form__head">
+    <h1 class="auth-form__title">Pick up where you left off</h1>
+    <p class="auth-form__lede">Sign in with the email you registered.</p>
+  </header>
+
+  <div class="auth-field">
+    <label class="auth-field__label" for="login-email">Email</label>
+    <input
+      [formField]="authForm.email"
+      class="auth-field__input"
+      id="login-email"
+      type="email"
+      inputmode="email"
+      autocomplete="email"
+      placeholder="you@example.com"
+    />
+    @if(email.invalid() && email.touched()){
+      <p class="error">{{ email.errors()[0].message }}</p>
+    }
+  </div>
+
+
+
+  <div class="auth-field">
+    <label class="auth-field__label" for="login-password">Password</label>
+    <input
+      [formField]="authForm.password"
+      class="auth-field__input"
+      id="login-password"
+      type="password"
+      autocomplete="current-password"
+    />
+    @if(password.invalid() && password.touched()){
+      <p class="error">{{ password.errors()[0].message }}</p>
+    }
+  </div>
+
+
+
+  <button class="auth-form__submit" (click)="login()" [disabled]="authResouce.isLoading()">Sign in</button>
+
+  @if (errorMessage()) {
+    <p class="error">{{ errorMessage() }}</p>
+  }
+
+</div>

@@ -1,0 +1,344 @@
+// Full ledger (every entry + the lede) only where there is room for it: the split
+// layout, or a tall stacked screen such as a portrait tablet. Phones, upright or
+// sideways, get a compact sheet so the form is reached right away.
+$full-ledger: '(min-width: 960px), (min-width: 600px) and (min-height: 800px)';
+
+// Tokens are custom properties on the host so the routed login/register
+// forms (rendered inside <router-outlet>) inherit them.
+:host {
+  --auth-paper: #e6eedc;
+  --auth-rule: #c5d6b6;
+  --auth-rule-strong: #8fae8c;
+  --auth-ink: #163829;
+  --auth-ink-soft: #4a6353;
+  --auth-red: #b42318;
+  --auth-sheet: #ffffff;
+  --auth-field-line: #7d8f83;
+
+  display: block;
+  font-family: 'Archivo', system-ui, sans-serif;
+  color: var(--auth-ink);
+}
+
+.auth {
+  --margin: clamp(0.875rem, 2.5vw, 2.25rem);
+  --pad-l: calc(var(--margin) + clamp(1rem, 2.5vw, 1.75rem));
+  --pad-r: clamp(1.25rem, 4vw, 3rem);
+
+  display: grid;
+  // Stacked: the form column takes the spare height, the sheet stays compact
+  grid-template-rows: auto 1fr;
+  min-height: 100dvh;
+
+  @media (min-width: 960px) {
+    grid-template-rows: none;
+    grid-template-columns: minmax(0, 1.35fr) minmax(26rem, 1fr);
+  }
+}
+
+/* Ledger sheet ------------------------------------------------------------ */
+
+.sheet {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  padding: clamp(1.25rem, 4vw, 2.75rem) var(--pad-r) 0 var(--pad-l);
+  background: var(--auth-paper);
+  border-bottom: 1px solid var(--auth-rule-strong);
+
+  // Double margin rule, as on a columnar pad
+  &::before {
+    content: '';
+    position: absolute;
+    inset-block: 0;
+    left: var(--margin);
+    width: 4px;
+    border-inline: 1px solid color-mix(in srgb, var(--auth-red) 45%, var(--auth-paper));
+  }
+
+  @media (min-width: 960px) {
+    border-bottom: 0;
+    border-right: 1px solid var(--auth-rule-strong);
+  }
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0;
+  font-size: 1.125rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.brand__coin {
+  width: 1.25rem;
+  height: 1.25rem;
+  border-radius: 50%;
+  background: #fbbf24;
+  box-shadow:
+    inset 0 0 0 3px #f59e0b,
+    2px 2px 0 #d97706;
+}
+
+.sheet__headline {
+  margin: clamp(1.25rem, 5vh, 4.5rem) 0 0;
+  font-size: clamp(2.5rem, min(8vw, 10vh), 6.5rem);
+  font-stretch: 62%;
+  font-weight: 800;
+  line-height: 0.88;
+  letter-spacing: -0.015em;
+  word-spacing: 0.06em;
+}
+
+.sheet__lede {
+  display: none;
+  max-width: 34ch;
+  margin: 1rem 0 0;
+  font-size: 1.0625rem;
+  line-height: 1.55;
+  color: var(--auth-ink-soft);
+}
+
+/* Ledger ------------------------------------------------------------------- */
+
+.ledger {
+  container-type: inline-size;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  margin-top: clamp(1rem, 4vh, 3.5rem);
+}
+
+.ledger__month {
+  display: none;
+  margin: 0 0 0.375rem;
+  font-size: 1.25rem;
+  font-stretch: 75%;
+  font-weight: 700;
+}
+
+.ledger__body {
+  --row: 2rem;
+  --c-date: 4rem;
+  --c-cat: 0rem;
+  --c-amt: 6.75rem;
+  --cols: var(--c-date) minmax(0, 1fr) var(--c-amt);
+
+  flex: 1;
+  padding-bottom: 0.75rem;
+  // Bleed the ruling to both edges of the sheet; columns stay on the content box
+  margin-inline: calc(-1 * var(--pad-l)) calc(-1 * var(--pad-r));
+  padding-inline: var(--pad-l) var(--pad-r);
+  background:
+    linear-gradient(var(--auth-rule-strong) 0 0) left var(--c-date) top 0 / 1px 100% no-repeat
+      content-box,
+    linear-gradient(var(--auth-rule-strong) 0 0) right calc(var(--c-amt) + var(--c-cat)) top 0 / 1px
+      100% no-repeat content-box,
+    linear-gradient(
+        to right,
+        var(--auth-rule-strong) 0 1px,
+        transparent 0 3px,
+        var(--auth-rule-strong) 0
+      )
+      right var(--c-amt) top 0 / 4px 100% no-repeat content-box,
+    repeating-linear-gradient(transparent 0 calc(var(--row) - 1px), var(--auth-rule) 0 var(--row));
+}
+
+.ledger__row {
+  display: grid;
+  grid-template-columns: var(--cols);
+  height: var(--row);
+  font-size: 0.9375rem;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.2;
+
+  > span {
+    overflow: hidden;
+    padding: 0.75rem 0.625rem 0;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+
+  > span:first-child {
+    padding-left: 0;
+  }
+
+  > span:last-child {
+    padding-right: 0;
+  }
+
+  // Compact sheet: the closing balance only
+  &:not(.ledger__row--total) {
+    display: none;
+  }
+}
+
+.ledger__row--head {
+  font-size: 0.8125rem;
+  font-stretch: 75%;
+  font-weight: 600;
+  color: var(--auth-ink-soft);
+  box-shadow: inset 0 -1px 0 var(--auth-rule-strong);
+}
+
+.ledger__cat {
+  display: none;
+  color: var(--auth-ink-soft);
+}
+
+.ledger__amt {
+  text-align: right;
+
+  &--out {
+    color: var(--auth-red);
+  }
+}
+
+// Accounting convention: single rule above the total, double rule below
+.ledger__row--total {
+  font-weight: 700;
+
+  > .ledger__amt {
+    position: relative;
+    overflow: visible;
+
+    &::after {
+      content: '';
+      position: absolute;
+      inset-inline: 0;
+      bottom: -4px;
+      height: 5px;
+      border-block: 1px solid var(--auth-ink);
+      transform-origin: right;
+    }
+  }
+}
+
+@container (min-width: 32rem) {
+  .ledger__body {
+    --c-cat: 8rem;
+    --cols: var(--c-date) minmax(0, 1fr) var(--c-cat) var(--c-amt);
+  }
+
+  .ledger__cat {
+    display: block;
+  }
+}
+
+@media #{$full-ledger} {
+  .sheet__lede,
+  .ledger__month {
+    display: block;
+  }
+
+  .ledger__body {
+    padding-bottom: var(--row);
+  }
+
+  .ledger__row:not(.ledger__row--total) {
+    display: grid;
+  }
+
+  .ledger__row--total > .ledger__amt {
+    box-shadow: inset 0 1px 0 var(--auth-ink);
+  }
+}
+
+/* Form column ---------------------------------------------------------------- */
+
+// Stacked: the form lines up with the sheet's text edge. Split: centred in its column.
+.desk {
+  display: grid;
+  place-items: start;
+  padding: clamp(1.75rem, 6vw, 4rem) var(--pad-r) clamp(2.5rem, 8vw, 4rem) var(--pad-l);
+  background: var(--auth-sheet);
+
+  @media (min-width: 960px) {
+    place-items: center;
+    padding-inline: clamp(2rem, 4vw, 3rem);
+  }
+}
+
+.desk__inner {
+  width: 100%;
+  max-width: 25rem;
+}
+
+.switch {
+  display: flex;
+  gap: 1.75rem;
+  margin-bottom: clamp(1.5rem, 5vh, 3rem);
+  box-shadow: inset 0 -1px 0 var(--auth-rule);
+}
+
+.switch__link {
+  position: relative;
+  padding: 0.5rem 0 0.875rem;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: var(--auth-ink-soft);
+  text-decoration: none;
+  transition: color 150ms ease;
+
+  // Active tab carries the same double rule as the ledger total
+  &::after {
+    content: '';
+    position: absolute;
+    inset-inline: 0;
+    bottom: -2px;
+    height: 6px;
+    border-block: 2px solid currentColor;
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 250ms ease;
+  }
+
+  &:hover,
+  &.is-active {
+    color: var(--auth-ink);
+  }
+
+  &.is-active::after {
+    transform: scaleX(1);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--auth-ink);
+    outline-offset: 3px;
+    border-radius: 2px;
+  }
+}
+
+/* The one orchestrated moment: entries are written in, then the total is ruled off */
+
+@media (prefers-reduced-motion: no-preference) {
+  .ledger__row:not(.ledger__row--head) {
+    animation: ink-in 520ms cubic-bezier(0.3, 0.7, 0.2, 1) both;
+    animation-delay: calc(200ms + var(--i, 0) * 80ms);
+  }
+
+  .ledger__row--total > .ledger__amt::after {
+    animation: rule-off 360ms ease-out 1.4s both;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .switch__link,
+  .switch__link::after {
+    transition: none;
+  }
+}
+
+@keyframes ink-in {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+}
+
+@keyframes rule-off {
+  from {
+    transform: scaleX(0);
+  }
+}
