@@ -1,0 +1,247 @@
+@use '@angular/material' as mat;
+
+// The dialog renders in the CDK overlay, outside the shell, so the ledger
+// palette has to be declared here again instead of being inherited.
+:host {
+  --paper: #e6eedc;
+  --rule-strong: #8fae8c;
+  --ink: #163829;
+  --ink-soft: #4a6353;
+  --red: #b42318;
+  --sheet: #ffffff;
+  --field-line: #7d8f83;
+
+  display: block;
+  width: min(26rem, calc(100vw - 2rem));
+  max-height: calc(100dvh - 2rem);
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--rule-strong) transparent;
+  color: var(--ink);
+  background: var(--paper);
+  border: 1px solid var(--rule-strong);
+  border-radius: 6px;
+  font-family: 'Archivo', system-ui, sans-serif;
+}
+
+.category-form {
+  display: grid;
+  gap: 1.25rem;
+  padding: clamp(1.25rem, 5vw, 1.75rem);
+}
+
+.category-form__title {
+  margin: 0;
+  font-size: 2rem;
+  font-weight: 800;
+  font-stretch: 68%;
+  line-height: 1;
+}
+
+.category-form__pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.category-form__actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.75rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--rule-strong);
+}
+
+/* Fields ------------------------------------------------------------------- */
+
+.category-field {
+  display: grid;
+  gap: 0.375rem;
+}
+
+.category-field__label {
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.category-field__input {
+  width: 100%;
+  height: 3rem;
+  padding: 0 0.875rem;
+  font: inherit;
+  font-size: 1rem;
+  color: var(--ink);
+  background: var(--sheet);
+  border: 1px solid var(--field-line);
+  border-radius: 4px;
+  transition:
+    border-color 150ms ease,
+    box-shadow 150ms ease;
+
+  &::placeholder {
+    color: color-mix(in srgb, var(--ink-soft) 70%, white);
+  }
+
+  &:hover {
+    border-color: var(--ink-soft);
+  }
+
+  &:focus {
+    outline: none;
+    border-color: var(--ink);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--ink) 18%, transparent);
+  }
+}
+
+// The swatch fills the field, without the browser's own inner frame
+.category-field__input--color {
+  padding: 0.375rem;
+  cursor: pointer;
+
+  &::-webkit-color-swatch-wrapper {
+    padding: 0;
+  }
+
+  &::-webkit-color-swatch {
+    border: 0;
+    border-radius: 2px;
+  }
+
+  &::-moz-color-swatch {
+    border: 0;
+    border-radius: 2px;
+  }
+}
+
+// Material select, matched to the plain inputs through its public tokens
+.category-field__select {
+  width: 100%;
+  background: var(--sheet);
+  border-radius: 4px;
+
+  @include mat.form-field-overrides(
+    (
+      container-height: 3rem,
+      container-vertical-padding: 0.75rem,
+      outlined-container-shape: 4px,
+      outlined-outline-color: var(--field-line),
+      outlined-hover-outline-color: var(--ink-soft),
+      outlined-focus-outline-color: var(--ink),
+    )
+  );
+
+  @include mat.select-overrides(
+    (
+      trigger-text-font: 'Archivo',
+      trigger-text-size: 1rem,
+      trigger-text-tracking: normal,
+      enabled-trigger-text-color: var(--ink),
+      enabled-arrow-color: var(--ink-soft),
+      focused-arrow-color: var(--ink),
+    )
+  );
+}
+
+/* Icon picker -------------------------------------------------------------- */
+
+.icon-picker {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 0.25rem;
+  padding: 0.375rem;
+  background: var(--sheet);
+  border: 1px solid var(--field-line);
+  border-radius: 4px;
+
+  @media (min-width: 28rem) {
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+  }
+}
+
+.icon-picker__option {
+  position: relative;
+  display: grid;
+  place-items: center;
+  height: 2.5rem;
+  font-size: 1.375rem;
+  line-height: 1;
+  border-radius: 4px;
+  cursor: pointer;
+
+  &:hover {
+    background: color-mix(in srgb, var(--ink) 8%, transparent);
+  }
+
+  // Tinted with the chosen color, as the category will look in the list
+  &:has(:checked) {
+    background: color-mix(in srgb, var(--category-color) 25%, transparent);
+    box-shadow: inset 0 0 0 2px var(--ink);
+  }
+
+  &:has(:focus-visible) {
+    outline: 2px solid var(--ink);
+    outline-offset: 2px;
+  }
+}
+
+// Invisible but still there, so clicks, arrow keys and screen readers work
+.icon-picker__radio {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.error {
+  margin: 0;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--red);
+}
+
+/* Actions ------------------------------------------------------------------ */
+
+.action {
+  min-height: 2.75rem;
+  padding: 0 1.25rem;
+  font: inherit;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: var(--paper);
+  background: var(--ink);
+  border: 0;
+  border-radius: 4px;
+  cursor: pointer;
+  transition: background-color 150ms ease;
+
+  &:hover:not(:disabled) {
+    background: color-mix(in srgb, var(--ink) 85%, white);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--ink);
+    outline-offset: 2px;
+  }
+
+  &:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
+}
+
+.action--quiet {
+  color: var(--ink);
+  background: transparent;
+
+  &:hover:not(:disabled) {
+    background: color-mix(in srgb, var(--ink) 8%, transparent);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .category-field__input,
+  .action {
+    transition: none;
+  }
+}

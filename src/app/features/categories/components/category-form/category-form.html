@@ -1,1 +1,80 @@
-<p>category-form works!</p>
+@let name = categoryForm.name();
+
+<div class="category-form">
+  <h2 class="category-form__title">New category</h2>
+
+  <div class="category-field">
+    <label class="category-field__label" for="category-name">Name</label>
+    <input
+      [formField]="categoryForm.name"
+      class="category-field__input"
+      id="category-name"
+      type="text"
+      autocomplete="off"
+      placeholder="Groceries"
+    />
+    @if (name.invalid() && name.touched()) {
+      <p class="error">{{ name.errors()[0].message }}</p>
+    }
+  </div>
+
+  <div class="category-form__pair">
+    <div class="category-field">
+      <span class="category-field__label" id="category-type-label">Type</span>
+      <mat-form-field class="category-field__select" appearance="outline" subscriptSizing="dynamic">
+        <mat-select [formField]="categoryForm.type" aria-labelledby="category-type-label">
+          <mat-option value="expense">Expense</mat-option>
+          <mat-option value="income">Income</mat-option>
+        </mat-select>
+      </mat-form-field>
+    </div>
+
+    <div class="category-field">
+      <label class="category-field__label" for="category-color">Color</label>
+      <input
+        [formField]="categoryForm.color"
+        class="category-field__input category-field__input--color"
+        id="category-color"
+        type="color"
+      />
+    </div>
+  </div>
+
+  <div class="category-field">
+    <span class="category-field__label" id="category-icon-label">Icon</span>
+    <div
+      class="icon-picker"
+      role="radiogroup"
+      aria-labelledby="category-icon-label"
+      [style.--category-color]="categoryForm.color().value()"
+    >
+      @for (icon of icons; track icon) {
+        <label class="icon-picker__option">
+          <input
+            [formField]="categoryForm.icon"
+            class="icon-picker__radio"
+            type="radio"
+            [value]="icon"
+          />
+          {{ icon }}
+        </label>
+      }
+    </div>
+  </div>
+
+  @if (createErrorMessage()) {
+    <p class="error" role="alert">{{ createErrorMessage() }}</p>
+  }
+
+  <div class="category-form__actions">
+    <button class="action action--quiet" type="button" (click)="cancel()">Cancel</button>
+    <button
+      class="action"
+      type="button"
+      (click)="createCategory()"
+      [disabled]="categoryForm().invalid() || createCategoryResource.isLoading()"
+    >
+      Create
+    </button>
+  </div>
+</div>

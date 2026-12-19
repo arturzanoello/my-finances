@@ -16,17 +16,7 @@ export const routes: Routes = [
     path: '',
     component: Shell,
     canActivate: [authGuard],
-    children: [
-      {
-        path: '',
-        loadComponent: () => import('./features/categories/categories').then((m) => m.Categories),
-      },
-      {
-        path: 'transactions',
-        loadComponent: () =>
-          import('./features/transactions/transactions').then((m) => m.Transactions),
-      },
-    ],
+    loadChildren: () => import('./core/routes/main.routes').then((m) => m.MAIN_ROUTES),
   },
   {
     path: '**',
