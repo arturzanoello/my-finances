@@ -1,0 +1,69 @@
+@use '../../../../shared/styles/dialog';
+@use '../../../../shared/styles/form-field';
+
+:host {
+  @include dialog.palette;
+}
+
+// Opened with showModal(): the browser puts it in the top layer, centred over
+// the list, and makes the page behind it inert.
+.modal {
+  @include dialog.sheet;
+
+  max-width: none;
+  padding: 0;
+
+  // Same dimming as the CDK dialogs (categories, delete confirmations)
+  &::backdrop {
+    background: rgb(0 0 0 / 0.32);
+  }
+}
+
+// Side by side when both fit, stacked on narrow phones
+.transaction-form__pair {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 10.5rem), 1fr));
+  gap: 1.25rem 1rem;
+}
+
+/* Amount ------------------------------------------------------------------- */
+
+.money-input {
+  position: relative;
+}
+
+.money-input__prefix {
+  position: absolute;
+  inset-block: 0;
+  left: 0.875rem;
+  display: grid;
+  place-items: center;
+  font-weight: 600;
+  color: var(--ink-soft);
+  pointer-events: none;
+}
+
+.money-input__input {
+  padding-left: 1.875rem;
+}
+
+/* Category options --------------------------------------------------------- */
+
+// Same highlighter stroke as the category rows. Options render in the overlay,
+// but they're declared in this template, so these styles still reach them.
+.category-option {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.category-option__name {
+  padding-inline: 0.2em;
+  border-radius: 0.2em 0.35em 0.25em 0.4em;
+  background: linear-gradient(
+    to bottom,
+    transparent 38%,
+    color-mix(in srgb, var(--category-color) 40%, transparent) 38% 92%,
+    transparent 92%
+  );
+}

@@ -1,3 +1,5 @@
+@use '../../shared/styles/create-button';
+
 // Two ledgers, one per type. Side by side when both fit at a readable width,
 // stacked on narrower screens, without breakpoints.
 :host {
@@ -9,50 +11,6 @@
   display: flex;
   justify-content: flex-end;
   margin-bottom: clamp(1.5rem, 4vw, 2.25rem);
-}
-
-// Same solid ink button as the dialogs, with a plus so it reads as "add"
-.create-button {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  min-height: 2.75rem;
-  padding: 0 1.25rem 0 1rem;
-  font: inherit;
-  font-size: 0.9375rem;
-  font-weight: 600;
-  color: var(--paper);
-  background: var(--ink);
-  border: 0;
-  border-radius: 4px;
-  box-shadow: 2px 2px 0 var(--rule-strong);
-  cursor: pointer;
-  transition:
-    background-color 150ms ease,
-    box-shadow 150ms ease,
-    transform 150ms ease;
-
-  svg {
-    fill: none;
-    stroke: currentColor;
-    stroke-width: 2.25;
-    stroke-linecap: round;
-  }
-
-  &:hover {
-    background: color-mix(in srgb, var(--ink) 85%, white);
-  }
-
-  // Pressed into the page: the offset shadow closes up
-  &:active {
-    box-shadow: 0 0 0 var(--rule-strong);
-    transform: translate(2px, 2px);
-  }
-
-  &:focus-visible {
-    outline: 2px solid var(--ink);
-    outline-offset: 3px;
-  }
 }
 
 .books {
@@ -94,11 +52,5 @@
 
   &--error {
     color: var(--red);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .create-button {
-    transition: none;
   }
 }

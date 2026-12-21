@@ -1,0 +1,51 @@
+@use '../../shared/styles/create-button';
+
+// One ledger across the whole page, like the categories books.
+// The row hover helps the eye follow a description across to its amount.
+:host {
+  display: block;
+}
+
+.ledger__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem 1.5rem;
+  margin-bottom: 0.875rem;
+}
+
+.ledger__title {
+  margin: 0;
+  font-size: clamp(1.75rem, 1.45rem + 1vw, 2.375rem);
+  font-weight: 800;
+  font-stretch: 68%;
+  line-height: 1;
+  color: var(--ink);
+}
+
+// Heading rule is the strong one, rows get the light one, as on ledger paper
+.ledger__list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--rule-strong);
+}
+
+.ledger__row {
+  border-bottom: 1px solid var(--rule);
+}
+
+.ledger__empty {
+  padding-block: 0.875rem;
+  border-bottom: 1px solid var(--rule);
+}
+
+.transactions-status {
+  margin: 0;
+  color: var(--ink-soft);
+
+  &--error {
+    color: var(--red);
+  }
+}

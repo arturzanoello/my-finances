@@ -1,0 +1,38 @@
+@let t = transaction;
+
+<div
+  class="dialog"
+  role="alertdialog"
+  aria-labelledby="delete-title"
+  aria-describedby="delete-text"
+>
+  <h2 class="dialog__title" id="delete-title">Delete transaction?</h2>
+
+  <p class="delete__text" id="delete-text">
+    <span class="delete__transaction">{{ t.description }}</span>
+    (<span
+      class="delete__detail delete__amount"
+      [class.delete__amount--income]="t.type === 'income'"
+      >{{ t.type === 'income' ? '+' : '−' }}{{ t.amount | currency }}</span
+    >
+    on
+    <span class="delete__detail">{{ t.date | date: 'MMM d, yyyy' }}</span>) will be removed from
+    your {{ t.type === 'income' ? 'income' : 'expenses' }}. This can't be undone.
+  </p>
+
+  @if (saveError()) {
+    <p class="error" role="alert">{{ saveError() }}</p>
+  }
+
+  <div class="dialog__actions">
+    <button class="action action--quiet" type="button" (click)="cancel()">Cancel</button>
+    <button
+      class="action action--danger"
+      type="button"
+      (click)="deleteTransaction()"
+      [disabled]="loading() || !!saveError()"
+    >
+      Delete
+    </button>
+  </div>
+</div>

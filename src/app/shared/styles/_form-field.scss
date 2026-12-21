@@ -1,0 +1,117 @@
+@use '@angular/material' as mat;
+
+// Labelled fields for the dialogs. Tokens (--ink, --sheet, --field-line…)
+// come from the dialog partial.
+
+.form-field {
+  display: grid;
+  gap: 0.375rem;
+}
+
+.form-field__label {
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.form-field__optional {
+  font-weight: 400;
+  color: var(--ink-soft);
+}
+
+.form-field__input {
+  width: 100%;
+  height: 3rem;
+  padding: 0 0.875rem;
+  font: inherit;
+  font-size: 1rem;
+  color: var(--ink);
+  background: var(--sheet);
+  border: 1px solid var(--field-line);
+  border-radius: 4px;
+  transition:
+    border-color 150ms ease,
+    box-shadow 150ms ease;
+
+  &::placeholder {
+    color: color-mix(in srgb, var(--ink-soft) 70%, white);
+  }
+
+  &:hover {
+    border-color: var(--ink-soft);
+  }
+
+  &:focus {
+    outline: none;
+    border-color: var(--ink);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--ink) 18%, transparent);
+  }
+}
+
+// Numbers are typed, not nudged: no spin buttons
+.form-field__input[type='number'] {
+  appearance: textfield;
+  font-variant-numeric: tabular-nums;
+
+  &::-webkit-inner-spin-button,
+  &::-webkit-outer-spin-button {
+    margin: 0;
+    appearance: none;
+  }
+}
+
+.form-field__input[type='date'] {
+  font-variant-numeric: tabular-nums;
+
+  &::-webkit-calendar-picker-indicator {
+    opacity: 0.6;
+    cursor: pointer;
+  }
+
+  &::-webkit-calendar-picker-indicator:hover {
+    opacity: 1;
+  }
+}
+
+.form-field__input--multiline {
+  height: auto;
+  min-height: 4.75rem;
+  padding-block: 0.75rem;
+  line-height: 1.5;
+  resize: vertical;
+}
+
+// Material select, matched to the plain inputs through its public tokens
+.form-field__select {
+  width: 100%;
+  background: var(--sheet);
+  border-radius: 4px;
+
+  @include mat.form-field-overrides(
+    (
+      container-height: 3rem,
+      container-vertical-padding: 0.75rem,
+      outlined-container-shape: 4px,
+      outlined-outline-color: var(--field-line),
+      outlined-hover-outline-color: var(--ink-soft),
+      outlined-focus-outline-color: var(--ink),
+    )
+  );
+
+  @include mat.select-overrides(
+    (
+      trigger-text-font: 'Archivo',
+      trigger-text-size: 1rem,
+      trigger-text-tracking: normal,
+      enabled-trigger-text-color: var(--ink),
+      placeholder-text-color: color-mix(in srgb, var(--ink-soft) 70%, white),
+      enabled-arrow-color: var(--ink-soft),
+      focused-arrow-color: var(--ink),
+    )
+  );
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .form-field__input {
+    transition: none;
+  }
+}

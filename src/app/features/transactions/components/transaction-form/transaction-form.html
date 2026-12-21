@@ -1,0 +1,103 @@
+<dialog
+  #dialog
+  class="modal"
+  closedby="any"
+  aria-labelledby="transaction-form-title"
+  (close)="close()"
+>
+  <div class="dialog">
+    <h2 class="dialog__title" id="transaction-form-title">
+      {{ isEditing() ? 'Edit transaction' : 'New transaction' }}
+    </h2>
+
+    <div class="form-field">
+      <label class="form-field__label" for="transaction-description">Description</label>
+      <input
+        [formField]="transactionForm.description"
+        class="form-field__input"
+        id="transaction-description"
+        type="text"
+        autocomplete="off"
+        placeholder="Monthly groceries"
+      />
+    </div>
+
+    <div class="transaction-form__pair">
+      <div class="form-field">
+        <span class="form-field__label" id="transaction-type-label">Type</span>
+        <mat-form-field class="form-field__select" appearance="outline" subscriptSizing="dynamic">
+          <mat-select [formField]="transactionForm.type" aria-labelledby="transaction-type-label">
+            <mat-option value="expense">Expense</mat-option>
+            <mat-option value="income">Income</mat-option>
+          </mat-select>
+        </mat-form-field>
+      </div>
+
+      <div class="form-field">
+        <span class="form-field__label" id="transaction-category-label">Category</span>
+        <mat-form-field class="form-field__select" appearance="outline" subscriptSizing="dynamic">
+          <mat-select
+            [formField]="transactionForm.categoryId"
+            aria-labelledby="transaction-category-label"
+            placeholder="Choose a category"
+          >
+            @for (category of categories(); track category.id) {
+              <mat-option [value]="category.id">{{ category.name }}</mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+      </div>
+    </div>
+
+    <div class="transaction-form__pair">
+      <div class="form-field">
+        <label class="form-field__label" for="transaction-amount">Amount</label>
+        <div class="money-input">
+          <span class="money-input__prefix" aria-hidden="true">$</span>
+          <input
+            [formField]="transactionForm.amount"
+            class="form-field__input money-input__input"
+            id="transaction-amount"
+            type="number"
+            inputmode="decimal"
+            step="0.01"
+            placeholder="0.00"
+          />
+        </div>
+      </div>
+
+      <div class="form-field">
+        <label class="form-field__label" for="transaction-date">Date</label>
+        <input
+          [formField]="transactionForm.date"
+          class="form-field__input"
+          id="transaction-date"
+          type="date"
+        />
+      </div>
+    </div>
+
+    <div class="form-field">
+      <label class="form-field__label" for="transaction-notes">
+        Notes <span class="form-field__optional">(optional)</span>
+      </label>
+      <textarea
+        [formField]="transactionForm.notes"
+        class="form-field__input form-field__input--multiline"
+        id="transaction-notes"
+        rows="2"
+      ></textarea>
+    </div>
+
+    @if (saveError()) {
+      <p class="error" role="alert">{{ saveError() }}</p>
+    }
+
+    <div class="dialog__actions">
+      <button class="action action--quiet" type="button" (click)="close()">Cancel</button>
+      <button class="action" type="button" (click)="saveTransaction()" [disabled]="loading()">
+        {{ isEditing() ? 'Save' : 'Create' }}
+      </button>
+    </div>
+  </div>
+</dialog>

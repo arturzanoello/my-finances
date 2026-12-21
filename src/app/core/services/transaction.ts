@@ -1,6 +1,6 @@
 import { inject, Service, signal, computed } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { Transaction, NewTransaction } from '../models/transaction';
+import { ITransaction, NewTransaction } from '../models/transaction';
 import { API_URL } from '../configs/config';
 import { Observable, tap } from 'rxjs';
 
@@ -10,19 +10,19 @@ export class TransactionService {
 
   private readonly _httpClient = inject(HttpClient);
 
-  private readonly transactionsList = signal<Transaction[]>([]);
+  private readonly transactionsList = signal<ITransaction[]>([]);
 
   readonly transactions = this.transactionsList.asReadonly();
 
-  load(): Observable<Transaction[]> {
+  load(): Observable<ITransaction[]> {
     return this._httpClient
-      .get<Transaction[]>(`${this.apiUrl}/transactions`)
+      .get<ITransaction[]>(`${this.apiUrl}/transactions`)
       .pipe(tap((transactions) => this.transactionsList.set(transactions)));
   }
 
-  create(transaction: NewTransaction): Observable<Transaction> {
+  create(transaction: NewTransaction): Observable<ITransaction> {
     return this._httpClient
-      .post<Transaction>(`${this.apiUrl}/transactions`, transaction)
+      .post<ITransaction>(`${this.apiUrl}/transactions`, transaction)
       .pipe(
         tap((created) =>
           this.transactionsList.update((transactions) => [...transactions, created]),
@@ -30,9 +30,9 @@ export class TransactionService {
       );
   }
 
-  update(id: number, transaction: Transaction): Observable<Transaction> {
+  update(id: number, transaction: NewTransaction): Observable<ITransaction> {
     return this._httpClient
-      .put<Transaction>(`${this.apiUrl}/transactions/${id}`, transaction)
+      .put<ITransaction>(`${this.apiUrl}/transactions/${id}`, transaction)
       .pipe(
         tap((updated) =>
           this.transactionsList.update((transactions) =>
@@ -54,7 +54,11 @@ export class TransactionService {
       );
   }
 
-  calculateSummary(transactions: Transaction[]) {
+  getById(id: number): Observable<ITransaction> {
+    return this._httpClient.get<ITransaction>(`${this.apiUrl}/transactions/${id}`);
+  }
+
+  calculateSummary(transactions: ITransaction[]) {
     const income = transactions.filter((t) => t.type === 'income');
     const totalIncome = income.reduce((acc, transaction) => acc + transaction.amount, 0);
     const expense = transactions.filter((t) => t.type === 'expense');

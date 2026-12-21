@@ -3,11 +3,11 @@
 <div class="dialog">
   <h2 class="dialog__title">{{ isEditing ? 'Edit category' : 'New category' }}</h2>
 
-  <div class="category-field">
-    <label class="category-field__label" for="category-name">Name</label>
+  <div class="form-field">
+    <label class="form-field__label" for="category-name">Name</label>
     <input
       [formField]="categoryForm.name"
-      class="category-field__input"
+      class="form-field__input"
       id="category-name"
       type="text"
       autocomplete="off"
@@ -19,9 +19,9 @@
   </div>
 
   <div class="category-form__pair">
-    <div class="category-field">
-      <span class="category-field__label" id="category-type-label">Type</span>
-      <mat-form-field class="category-field__select" appearance="outline" subscriptSizing="dynamic">
+    <div class="form-field">
+      <span class="form-field__label" id="category-type-label">Type</span>
+      <mat-form-field class="form-field__select" appearance="outline" subscriptSizing="dynamic">
         <mat-select [formField]="categoryForm.type" aria-labelledby="category-type-label">
           <mat-option value="expense">Expense</mat-option>
           <mat-option value="income">Income</mat-option>
@@ -29,19 +29,19 @@
       </mat-form-field>
     </div>
 
-    <div class="category-field">
-      <label class="category-field__label" for="category-color">Color</label>
+    <div class="form-field">
+      <label class="form-field__label" for="category-color">Color</label>
       <input
         [formField]="categoryForm.color"
-        class="category-field__input category-field__input--color"
+        class="form-field__input form-field__input--color"
         id="category-color"
         type="color"
       />
     </div>
   </div>
 
-  <div class="category-field">
-    <span class="category-field__label" id="category-icon-label">Icon</span>
+  <div class="form-field">
+    <span class="form-field__label" id="category-icon-label">Icon</span>
     <div
       class="icon-picker"
       role="radiogroup"

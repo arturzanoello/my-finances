@@ -407,3 +407,14 @@ textarea.input {
     --chip-color: var(--color-danger);
   }
 }
+
+/* ==========================================================================
+   Native modal dialogs
+   CDK dialogs block the page scroll themselves; a <dialog> opened with
+   showModal() (the transaction form) doesn't, so the list behind it would
+   still scroll.
+   ========================================================================== */
+
+html:has(dialog:modal) {
+  overflow: hidden;
+}

@@ -1,4 +1,10 @@
-@use '../../styles/dialog';
+@use '../../../../shared/styles/dialog';
+
+:host {
+  display: block;
+  @include dialog.palette;
+  @include dialog.sheet;
+}
 
 .delete__text {
   margin: 0;

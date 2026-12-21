@@ -1,31 +1,37 @@
-import { Component, inject, OnInit, signal } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import { TransactionService } from '../../core/services/transaction';
-import { finalize } from 'rxjs';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { DestroyRef } from '@angular/core';
+import { rxResource } from '@angular/core/rxjs-interop';
+import { setErrorMessage } from '../../shared/utils/set-error-message';
+import { Transaction } from './components/transaction/transaction';
+import { Dialog } from '@angular/cdk/dialog';
+import { ITransaction } from '../../core/models/transaction';
+import { DeleteTransaction } from './components/delete-transaction/delete-transaction';
+import { CategoryService } from '../../core/services/category';
+import { RouterLink, RouterOutlet } from '@angular/router';
 
 @Component({
-  imports: [],
+  imports: [Transaction, RouterLink, RouterOutlet],
   selector: 'app-transactions',
   styleUrl: './transactions.scss',
   templateUrl: './transactions.html',
 })
-export class Transactions implements OnInit {
+export class Transactions {
+  private readonly _dialog = inject(Dialog);
+
   protected readonly transactionService = inject(TransactionService);
-  private readonly destroyRef = inject(DestroyRef);
+  private readonly _categoryService = inject(CategoryService);
 
-  readonly loading = signal(false);
+  categoriesResource = rxResource({
+    stream: () => this._categoryService.load(),
+  });
 
-  readonly error = signal(false);
+  transactionsResource = rxResource({
+    stream: () => this.transactionService.load(),
+  });
 
-  ngOnInit() {
-    this.loading.set(true);
-    this.transactionService
-      .load()
-      .pipe(
-        finalize(() => this.loading.set(false)),
-        takeUntilDestroyed(this.destroyRef), // faz unsubscribe automatico ao mudar a rota, ou seja aborta a requisição
-      )
-      .subscribe({ error: () => this.error.set(true) });
+  transactionsError = computed(() => setErrorMessage(this.transactionsResource.error()));
+
+  openDeleteModal(transaction?: ITransaction) {
+    this._dialog.open(DeleteTransaction, { data: transaction });
   }
 }

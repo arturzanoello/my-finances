@@ -1,16 +1,23 @@
-// Shared by the category dialogs (form and delete confirmation).
-// Dialogs render in the CDK overlay, outside the shell, so the ledger
-// palette has to be declared here again instead of being inherited.
-:host {
+// Shared by the dialogs (category and transaction forms, delete confirmation).
+// CDK dialogs put both mixins on :host; the transaction form, a native
+// <dialog>, puts the sheet on the <dialog> element itself.
+
+// CDK dialogs render in the overlay, outside the shell, so the ledger
+// palette has to be declared again instead of being inherited.
+@mixin palette {
   --paper: #e6eedc;
   --rule-strong: #8fae8c;
   --ink: #163829;
   --ink-soft: #4a6353;
   --red: #b42318;
+  --green: #1a7034;
   --sheet: #ffffff;
   --field-line: #7d8f83;
+}
 
-  display: block;
+// The card itself. No `display` here: on a native <dialog> it would show the
+// dialog even while closed.
+@mixin sheet {
   width: min(26rem, calc(100vw - 2rem));
   max-height: calc(100dvh - 2rem);
   overflow-y: auto;

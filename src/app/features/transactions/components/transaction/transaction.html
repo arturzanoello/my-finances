@@ -1,0 +1,44 @@
+@let t = transaction();
+
+<div class="transaction" [class.transaction--income]="t.type === 'income'">
+  <time class="transaction__date" [attr.datetime]="t.date">
+    <span class="transaction__day">{{ t.date | date: 'dd' }}</span>
+    <span class="transaction__month">{{ t.date | date: 'MMM yyyy' }}</span>
+  </time>
+
+  <div class="transaction__body">
+    <span class="transaction__description">{{ t.description }}</span>
+    @if (t.notes) {
+      <span class="transaction__notes">{{ t.notes }}</span>
+    }
+  </div>
+
+  <span class="transaction__amount">
+    {{ t.type === 'income' ? '+' : '−' }}{{ t.amount | currency }}
+  </span>
+
+  <div class="transaction__actions">
+    <a
+      class="row-action"
+      [routerLink]="[t.id]"
+      [attr.aria-label]="'Edit ' + t.description"
+      title="Edit"
+    >
+      <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false">
+        <path d="M17 3a2.83 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z" />
+      </svg>
+    </a>
+    <button
+      class="row-action row-action--danger"
+      type="button"
+      [attr.aria-label]="'Delete ' + t.description"
+      title="Delete"
+      (click)="delete.emit()"
+    >
+      <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false">
+        <path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
+        <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6M10 11v6M14 11v6" />
+      </svg>
+    </button>
+  </div>
+</div>
