@@ -26,8 +26,17 @@ export class CategoryForm {
       ? [this.category.icon, ...CATEGORY_ICONS]
       : CATEGORY_ICONS;
 
+  protected readonly isEditing = !!this.category;
+
   protected readonly model = signal<NewCategory>(
-    this.category ?? { name: '', type: 'expense', color: '#16a34a', icon: '🏷️' },
+    this.category
+      ? {
+          name: this.category.name,
+          type: this.category.type,
+          color: this.category.color,
+          icon: this.category.icon,
+        }
+      : { name: '', type: 'expense', color: '#16a34a', icon: '🏷️' },
   );
   protected readonly categoryForm = form(this.model, (fieldPath) => {
     required(fieldPath.name, { message: 'Name is required.' });
@@ -41,21 +50,26 @@ export class CategoryForm {
     required(fieldPath.color, { message: 'Color is required.' });
   });
 
-  createCategoryParams = signal<NewCategory | undefined>(undefined);
+  saveCategoryParams = signal<NewCategory | undefined>(undefined);
 
-  createCategoryResource = rxResource({
-    params: () => this.createCategoryParams(),
-    stream: ({ params }) =>
-      this._categoryService.create(params).pipe(tap(() => this.dialogRef.close())),
+  saveCategoryResource = rxResource({
+    params: () => this.saveCategoryParams(),
+    stream: ({ params }) => {
+      const request = this.category
+        ? this._categoryService.update(this.category.id, { ...params, id: this.category.id })
+        : this._categoryService.create(params);
+
+      return request.pipe(tap(() => this.dialogRef.close()));
+    },
   });
 
-  createCategory() {
+  saveCategory() {
     const value = this.categoryForm().value();
 
-    this.createCategoryParams.set(value);
+    this.saveCategoryParams.set(value);
   }
 
-  createErrorMessage = computed(() => setErrorMessage(this.createCategoryResource.error()));
+  saveErrorMessage = computed(() => setErrorMessage(this.saveCategoryResource.error()));
 
   cancel() {
     this.dialogRef.close();

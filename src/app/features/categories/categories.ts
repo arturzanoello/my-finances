@@ -6,6 +6,7 @@ import { Category } from './components/category/category';
 import { Dialog } from '@angular/cdk/dialog';
 import { ICategory } from '../../core/models/category';
 import { CategoryForm } from './components/category-form/category-form';
+import { DeleteCategory } from './components/delete-category/delete-category';
 
 @Component({
   imports: [Category],
@@ -27,5 +28,9 @@ export class Categories {
 
   openForm(category?: ICategory) {
     this._dialog.open(CategoryForm, { data: category });
+  }
+
+  openDeleteConfirmation(category: ICategory) {
+    this._dialog.open(DeleteCategory, { data: category });
   }
 }

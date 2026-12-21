@@ -1,0 +1,111 @@
+// Shared by the category dialogs (form and delete confirmation).
+// Dialogs render in the CDK overlay, outside the shell, so the ledger
+// palette has to be declared here again instead of being inherited.
+:host {
+  --paper: #e6eedc;
+  --rule-strong: #8fae8c;
+  --ink: #163829;
+  --ink-soft: #4a6353;
+  --red: #b42318;
+  --sheet: #ffffff;
+  --field-line: #7d8f83;
+
+  display: block;
+  width: min(26rem, calc(100vw - 2rem));
+  max-height: calc(100dvh - 2rem);
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--rule-strong) transparent;
+  color: var(--ink);
+  background: var(--paper);
+  border: 1px solid var(--rule-strong);
+  border-radius: 6px;
+  font-family: 'Archivo', system-ui, sans-serif;
+}
+
+.dialog {
+  display: grid;
+  gap: 1.25rem;
+  padding: clamp(1.25rem, 5vw, 1.75rem);
+}
+
+.dialog__title {
+  margin: 0;
+  font-size: 2rem;
+  font-weight: 800;
+  font-stretch: 68%;
+  line-height: 1;
+}
+
+.dialog__actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.75rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--rule-strong);
+}
+
+.error {
+  margin: 0;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--red);
+}
+
+/* Actions ------------------------------------------------------------------ */
+
+.action {
+  min-height: 2.75rem;
+  padding: 0 1.25rem;
+  font: inherit;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: var(--paper);
+  background: var(--ink);
+  border: 0;
+  border-radius: 4px;
+  cursor: pointer;
+  transition: background-color 150ms ease;
+
+  &:hover:not(:disabled) {
+    background: color-mix(in srgb, var(--ink) 85%, white);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--ink);
+    outline-offset: 2px;
+  }
+
+  &:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
+}
+
+.action--quiet {
+  color: var(--ink);
+  background: transparent;
+
+  &:hover:not(:disabled) {
+    background: color-mix(in srgb, var(--ink) 8%, transparent);
+  }
+}
+
+.action--danger {
+  color: #ffffff;
+  background: var(--red);
+
+  &:hover:not(:disabled) {
+    background: color-mix(in srgb, var(--red) 85%, black);
+  }
+
+  &:focus-visible {
+    outline-color: var(--red);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .action {
+    transition: none;
+  }
+}

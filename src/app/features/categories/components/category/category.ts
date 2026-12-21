@@ -1,4 +1,4 @@
-import { Component, input } from '@angular/core';
+import { Component, input, output } from '@angular/core';
 import { ICategory } from '../../../../core/models/category';
 
 @Component({
@@ -9,4 +9,7 @@ import { ICategory } from '../../../../core/models/category';
 })
 export class Category {
   category = input.required<ICategory>();
+
+  edit = output<void>();
+  remove = output<void>();
 }

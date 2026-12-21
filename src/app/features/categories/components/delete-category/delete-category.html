@@ -1,0 +1,32 @@
+<div
+  class="dialog"
+  role="alertdialog"
+  aria-labelledby="delete-title"
+  aria-describedby="delete-text"
+>
+  <h2 class="dialog__title" id="delete-title">Delete category?</h2>
+
+  <p class="delete__text" id="delete-text">
+    <span class="delete__category" [style.--category-color]="category.color">
+      <span aria-hidden="true">{{ category.icon }}</span> {{ category.name }}
+    </span>
+    will be removed from your {{ category.type === 'income' ? 'income' : 'expense' }} categories.
+    This can't be undone.
+  </p>
+
+  @if (deleteErrorMessage()) {
+    <p class="error" role="alert">{{ deleteErrorMessage() }}</p>
+  }
+
+  <div class="dialog__actions">
+    <button class="action action--quiet" type="button" (click)="cancel()">Cancel</button>
+    <button
+      class="action action--danger"
+      type="button"
+      (click)="deleteCategory()"
+      [disabled]="deleteCategoryResource.isLoading() || !!deleteErrorMessage()"
+    >
+      Delete
+    </button>
+  </div>
+</div>

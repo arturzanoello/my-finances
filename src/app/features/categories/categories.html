@@ -3,14 +3,26 @@
 } @else if (errorMessage()) {
   <p class="categories-status categories-status--error" role="alert">{{ errorMessage() }}</p>
 } @else {
-  <button (click)="openForm()">Create Category</button>
+  <div class="toolbar">
+    <button class="create-button" type="button" (click)="openForm()">
+      <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false">
+        <path d="M12 5v14M5 12h14" />
+      </svg>
+      Create category
+    </button>
+  </div>
+
   <div class="books">
     <section class="book" aria-labelledby="income-title">
       <h2 class="book__title" id="income-title">Income</h2>
       <ul class="book__list">
         @for (category of _categoryService.incomeCategories(); track category.id) {
           <li class="book__row">
-            <app-category [category]="category" />
+            <app-category
+              [category]="category"
+              (edit)="openForm(category)"
+              (remove)="openDeleteConfirmation(category)"
+            />
           </li>
         } @empty {
           <li class="categories-status book__empty">No income categories yet.</li>
@@ -23,7 +35,11 @@
       <ul class="book__list">
         @for (category of _categoryService.expenseCategories(); track category.id) {
           <li class="book__row">
-            <app-category [category]="category" />
+            <app-category
+              [category]="category"
+              (edit)="openForm(category)"
+              (remove)="openDeleteConfirmation(category)"
+            />
           </li>
         } @empty {
           <li class="categories-status book__empty">No expense categories yet.</li>

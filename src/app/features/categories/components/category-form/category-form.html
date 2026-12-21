@@ -1,7 +1,7 @@
 @let name = categoryForm.name();
 
-<div class="category-form">
-  <h2 class="category-form__title">New category</h2>
+<div class="dialog">
+  <h2 class="dialog__title">{{ isEditing ? 'Edit category' : 'New category' }}</h2>
 
   <div class="category-field">
     <label class="category-field__label" for="category-name">Name</label>
@@ -62,19 +62,19 @@
     </div>
   </div>
 
-  @if (createErrorMessage()) {
-    <p class="error" role="alert">{{ createErrorMessage() }}</p>
+  @if (saveErrorMessage()) {
+    <p class="error" role="alert">{{ saveErrorMessage() }}</p>
   }
 
-  <div class="category-form__actions">
+  <div class="dialog__actions">
     <button class="action action--quiet" type="button" (click)="cancel()">Cancel</button>
     <button
       class="action"
       type="button"
-      (click)="createCategory()"
-      [disabled]="categoryForm().invalid() || createCategoryResource.isLoading()"
+      (click)="saveCategory()"
+      [disabled]="categoryForm().invalid() || saveCategoryResource.isLoading()"
     >
-      Create
+      {{ isEditing ? 'Save' : 'Create' }}
     </button>
   </div>
 </div>

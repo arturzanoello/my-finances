@@ -1,4 +1,4 @@
-// One line of the ledger: icon | name, split by the same column rule as the
+// One line of the ledger: icon | name | actions, split by the same column rule as the
 // sheet on the sign-in screen. The type is the block the row sits in.
 // The category's own color is the stroke of a highlighter across the name,
 // the way people mark statement lines by category.
@@ -11,7 +11,7 @@
   --category-color: var(--ink-soft);
 
   display: grid;
-  grid-template-columns: 3rem minmax(0, 1fr);
+  grid-template-columns: 3rem minmax(0, 1fr) auto;
   align-items: center;
   min-height: 3.25rem;
   color: var(--ink);
@@ -48,4 +48,60 @@
   );
   box-decoration-break: clone;
   -webkit-box-decoration-break: clone;
+}
+
+/* Row actions -------------------------------------------------------------- */
+
+.category__actions {
+  display: flex;
+  gap: 0.125rem;
+  padding-right: 0.25rem;
+}
+
+// Quiet until used, like the sign-out button in the header. Always visible,
+// because touch screens have no hover to reveal them.
+.row-action {
+  --row-action-color: var(--ink);
+
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  padding: 0;
+  color: var(--ink-soft);
+  background: none;
+  border: 0;
+  border-radius: 4px;
+  cursor: pointer;
+  transition:
+    color 150ms ease,
+    background-color 150ms ease;
+
+  svg {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.75;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  &:hover {
+    color: var(--row-action-color);
+    background: color-mix(in srgb, var(--row-action-color) 10%, transparent);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--row-action-color);
+    outline-offset: -2px;
+  }
+}
+
+.row-action--danger {
+  --row-action-color: var(--red);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .row-action {
+    transition: none;
+  }
 }
