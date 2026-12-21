@@ -1,6 +1,6 @@
 import { DIALOG_DATA, DialogRef } from '@angular/cdk/dialog';
 import { Component, computed, inject, signal } from '@angular/core';
-import { ICategory, NewCategory } from '../../../../core/models/category';
+import { ICategory, INewCategory } from '../../../../core/models/category';
 import { form, required, FormField, minLength, maxLength } from '@angular/forms/signals';
 import { CategoryService } from '../../../../core/services/category';
 import { rxResource } from '@angular/core/rxjs-interop';
@@ -28,7 +28,7 @@ export class CategoryForm {
 
   protected readonly isEditing = !!this.category;
 
-  protected readonly model = signal<NewCategory>(
+  protected readonly model = signal<INewCategory>(
     this.category
       ? {
           name: this.category.name,
@@ -50,7 +50,7 @@ export class CategoryForm {
     required(fieldPath.color, { message: 'Color is required.' });
   });
 
-  saveCategoryParams = signal<NewCategory | undefined>(undefined);
+  saveCategoryParams = signal<INewCategory | undefined>(undefined);
 
   saveCategoryResource = rxResource({
     params: () => this.saveCategoryParams(),

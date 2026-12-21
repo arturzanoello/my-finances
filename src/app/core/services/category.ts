@@ -1,6 +1,6 @@
 import { inject, Service, signal, computed } from '@angular/core';
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
-import { ICategory, NewCategory } from '../models/category';
+import { ICategory, INewCategory } from '../models/category';
 import { API_URL } from '../configs/config';
 import { Observable, tap } from 'rxjs';
 
@@ -35,7 +35,7 @@ export class CategoryService {
     return computed(() => this.categoriesList().find((c) => c.id === id));
   }
 
-  create(newCategory: NewCategory): Observable<ICategory> {
+  create(newCategory: INewCategory): Observable<ICategory> {
     return this._httpClient
       .post<ICategory>(`${this.apiUrl}/categories`, newCategory)
       .pipe(tap((created) => this.categoriesList.update((categories) => [...categories, created])));

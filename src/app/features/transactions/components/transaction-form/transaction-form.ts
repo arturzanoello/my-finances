@@ -10,7 +10,7 @@ import {
   viewChild,
 } from '@angular/core';
 import { TransactionService } from '../../../../core/services/transaction';
-import { NewTransaction } from '../../../../core/models/transaction';
+import { INewTransaction } from '../../../../core/models/transaction';
 import { form, required, min, FormField } from '@angular/forms/signals';
 import { HttpErrorResponse } from '@angular/common/http';
 import { setErrorMessage } from '../../../../shared/utils/set-error-message';
@@ -49,7 +49,7 @@ export class TransactionForm {
     stream: ({ params }) => this._transactionService.getById(Number(params)),
   });
 
-  transactionModel = linkedSignal<NewTransaction>(() => {
+  transactionModel = linkedSignal<INewTransaction>(() => {
     const t = this.transactionResource.value();
     return t
       ? {

@@ -1,6 +1,6 @@
 import { HttpClient } from '@angular/common/http';
 import { inject, Service, signal } from '@angular/core';
-import { IAuthSuccessResponse, User } from '../models/user';
+import { IAuthSuccessResponse, IUser } from '../models/user';
 import { AuthTokenService } from './auth-token';
 import { tap } from 'rxjs';
 
@@ -9,7 +9,7 @@ export class AuthService {
   private readonly _httpClient = inject(HttpClient);
   private readonly _authToken = inject(AuthTokenService);
 
-  private readonly user = signal<User | undefined>(undefined);
+  private readonly user = signal<IUser | undefined>(undefined);
 
   readonly userInfo = this.user.asReadonly();
 

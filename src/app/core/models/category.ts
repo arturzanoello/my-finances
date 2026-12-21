@@ -6,4 +6,4 @@ export interface ICategory {
   type: 'income' | 'expense';
 }
 
-export type NewCategory = Omit<ICategory, 'id'>;
+export type INewCategory = Omit<ICategory, 'id'>;

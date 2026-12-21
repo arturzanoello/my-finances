@@ -1,6 +1,6 @@
 import { inject, Service, signal, computed } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { ITransaction, NewTransaction } from '../models/transaction';
+import { ITransaction, INewTransaction } from '../models/transaction';
 import { API_URL } from '../configs/config';
 import { Observable, tap } from 'rxjs';
 
@@ -20,7 +20,7 @@ export class TransactionService {
       .pipe(tap((transactions) => this.transactionsList.set(transactions)));
   }
 
-  create(transaction: NewTransaction): Observable<ITransaction> {
+  create(transaction: INewTransaction): Observable<ITransaction> {
     return this._httpClient
       .post<ITransaction>(`${this.apiUrl}/transactions`, transaction)
       .pipe(
@@ -30,7 +30,7 @@ export class TransactionService {
       );
   }
 
-  update(id: number, transaction: NewTransaction): Observable<ITransaction> {
+  update(id: number, transaction: INewTransaction): Observable<ITransaction> {
     return this._httpClient
       .put<ITransaction>(`${this.apiUrl}/transactions/${id}`, transaction)
       .pipe(

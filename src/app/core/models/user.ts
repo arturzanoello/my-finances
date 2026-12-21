@@ -1,10 +1,10 @@
-export interface User {
+export interface IUser {
   id: number;
   name: string;
   email: string;
 }
 
 export interface IAuthSuccessResponse {
-  user: User;
+  user: IUser;
   token: string;
 }

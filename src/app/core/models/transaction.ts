@@ -8,4 +8,4 @@ export interface ITransaction {
   notes: string;
 }
 
-export type NewTransaction = Omit<ITransaction, 'id'>;
+export type INewTransaction = Omit<ITransaction, 'id'>;
