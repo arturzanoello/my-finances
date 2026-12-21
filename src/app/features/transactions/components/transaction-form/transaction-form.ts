@@ -2,18 +2,21 @@ import {
   afterNextRender,
   Component,
   computed,
-  ElementRef,
+  DestroyRef,
   inject,
   input,
   linkedSignal,
   signal,
+  TemplateRef,
   viewChild,
 } from '@angular/core';
+import { Dialog } from '@angular/cdk/dialog';
 import { TransactionService } from '../../../../core/services/transaction';
 import { INewTransaction } from '../../../../core/models/transaction';
 import { form, required, min, FormField } from '@angular/forms/signals';
 import { HttpErrorResponse } from '@angular/common/http';
 import { setErrorMessage } from '../../../../shared/utils/set-error-message';
+import { toIsoDate } from '../../../../shared/utils/iso-date';
 import { MatSelectModule } from '@angular/material/select';
 import { CategoryService } from '../../../../core/services/category';
 import { Router } from '@angular/router';
@@ -21,9 +24,8 @@ import { rxResource } from '@angular/core/rxjs-interop';
 
 /**
  * Child route of /transactions: /transactions/new and /transactions/:id.
- * The list stays on screen behind it, and the form shows itself as a native
- * modal <dialog>. Leaving the route (Cancel, Esc, save, browser back) destroys
- * this component, and the dialog goes with it.
+ * Opens the form template in a CDK Dialog. Closing the dialog goes back to the
+ * list, and leaving the route closes the dialog.
  */
 @Component({
   imports: [MatSelectModule, FormField],
@@ -35,14 +37,19 @@ export class TransactionForm {
   private readonly _router = inject(Router);
   private readonly _transactionService = inject(TransactionService);
   private readonly _categoryService = inject(CategoryService);
+  private readonly _dialog = inject(Dialog);
+  private readonly _destroyRef = inject(DestroyRef);
 
-  private readonly _dialog = viewChild.required<ElementRef<HTMLDialogElement>>('dialog');
+  private readonly _dialogTemplate = viewChild.required<TemplateRef<unknown>>('dialog');
 
   readonly id = input<string>();
 
   protected readonly isEditing = computed(() => !!this.id());
   protected readonly loading = signal<boolean>(false);
   protected readonly saveError = signal<string | null>(null);
+
+  // No future dates
+  protected readonly today = toIsoDate(new Date());
 
   transactionResource = rxResource({
     params: () => this.id(),
@@ -81,8 +88,22 @@ export class TransactionForm {
   });
 
   constructor() {
-    // showModal() needs the <dialog> on the page, so it waits for the first render
-    afterNextRender(() => this._dialog().nativeElement.showModal());
+    // Template is only available after the first render
+    afterNextRender(() => this.openDialog());
+  }
+
+  private openDialog() {
+    const dialogRef = this._dialog.open(this._dialogTemplate(), {
+      ariaLabelledBy: 'transaction-form-title',
+    });
+
+    const closed = dialogRef.closed.subscribe(() => this.close());
+
+    // Unsubscribe first so leaving the route doesn't navigate again
+    this._destroyRef.onDestroy(() => {
+      closed.unsubscribe();
+      dialogRef.close();
+    });
   }
 
   saveTransaction() {

@@ -1,11 +1,5 @@
-<dialog
-  #dialog
-  class="modal"
-  closedby="any"
-  aria-labelledby="transaction-form-title"
-  (close)="close()"
->
-  <div class="dialog">
+<ng-template #dialog>
+  <div class="dialog transaction-form">
     <h2 class="dialog__title" id="transaction-form-title">
       {{ isEditing() ? 'Edit transaction' : 'New transaction' }}
     </h2>
@@ -70,6 +64,7 @@
         <label class="form-field__label" for="transaction-date">Date</label>
         <input
           [formField]="transactionForm.date"
+          [max]="today"
           class="form-field__input"
           id="transaction-date"
           type="date"
@@ -100,4 +95,4 @@
       </button>
     </div>
   </div>
-</dialog>
+</ng-template>

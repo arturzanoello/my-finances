@@ -1,22 +1,10 @@
 @use '../../../../shared/styles/dialog';
 @use '../../../../shared/styles/form-field';
 
-:host {
+// Rendered in the CDK overlay, so the styles go here instead of :host
+.transaction-form {
   @include dialog.palette;
-}
-
-// Opened with showModal(): the browser puts it in the top layer, centred over
-// the list, and makes the page behind it inert.
-.modal {
   @include dialog.sheet;
-
-  max-width: none;
-  padding: 0;
-
-  // Same dimming as the CDK dialogs (categories, delete confirmations)
-  &::backdrop {
-    background: rgb(0 0 0 / 0.32);
-  }
 }
 
 // Side by side when both fit, stacked on narrow phones
