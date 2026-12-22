@@ -1,6 +1,4 @@
-@if (loading()) {
-  <p class="categories-status">Loading categories…</p>
-} @else if (errorMessage()) {
+@if (errorMessage()) {
   <p class="categories-status categories-status--error" role="alert">{{ errorMessage() }}</p>
 } @else {
   <div class="toolbar">

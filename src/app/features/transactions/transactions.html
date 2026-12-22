@@ -1,6 +1,4 @@
-@if (transactionsResource.isLoading() || categoriesResource.isLoading()) {
-  <p class="transactions-status">Loading…</p>
-} @else if (transactionsError()) {
+@if (transactionsError()) {
   <p class="transactions-status transactions-status--error" role="alert">
     {{ transactionsError() }}
   </p>
