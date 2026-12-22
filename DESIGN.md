@@ -174,10 +174,10 @@ Superfícies planas. A profundidade vem do contraste entre fundo, folha e tinta,
 
 - Controles e cards com cantos de 4px; modais com 6px.
 - Círculo apenas na moeda da marca. Emojis aparecem soltos, sem fundo.
-- A cor da categoria, nas últimas transações, é um marcador de 8px ao lado do nome.
+- A cor da categoria é sempre um marcador de 8px antes do nome (`.category-mark`), nunca fundo ou marca-texto.
 - Linhas de 1px. A linha dupla marca a seção ativa e o total do livro-caixa.
 
-**Direção:** a linha dupla é a assinatura visual e fica restrita a esses dois usos. O efeito de marca-texto nos nomes de categoria, feito com gradiente, deve dar lugar a um sinal de cor mais discreto, depois de decidido o papel da cor por categoria.
+**Direção:** a linha dupla é a assinatura visual e fica restrita a esses dois usos.
 
 ## Components
 
@@ -190,7 +190,7 @@ As peças compartilhadas ficam em `src/app/shared/styles/` e são carregadas uma
 | `_row-action.scss` | `.row-action`, `.row-action--danger` |
 | `_form-field.scss` | `.form-field` e partes, `.error` |
 | `_dialog.scss` | `.dialog`, `.dialog__actions` |
-| `_ledger.scss` | `.title`, `.ruled-list`, `.status` |
+| `_ledger.scss` | `.page-head`, `.title`, `.ruled-list`, `.category-mark`, `.entry__*` (partes da linha), `.status` |
 
 ### Buttons
 
@@ -206,7 +206,7 @@ Login, cadastro e modais usam a mesma peça: `.form-field`, `.form-field__label`
 
 ### Lists
 
-Linhas de lançamento separadas por `rule`, com `rule-strong` no topo. Descrição à esquerda, valor à direita, ações discretas e sempre visíveis. As peças são `.ruled-list`, `__row` e `__empty`. É o padrão de todas as listagens; uma tabela futura segue as mesmas linhas, alinhamentos e tipografia.
+Linhas de lançamento separadas por `rule`, com `rule-strong` no topo. Emoji, descrição com categoria e data logo abaixo, valor à direita, ações discretas e sempre visíveis. Listas longas são divididas por mês, da mais recente para a mais antiga. As peças são `.ruled-list`, `__row` e `__empty`. É o padrão de todas as listagens; uma tabela futura segue as mesmas linhas, alinhamentos e tipografia.
 
 ### Cards
 

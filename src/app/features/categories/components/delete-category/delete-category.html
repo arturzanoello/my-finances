@@ -7,7 +7,7 @@
   <h2 class="title title--dialog" id="delete-title">Delete category?</h2>
 
   <p class="delete__text" id="delete-text">
-    <span class="delete__category" [style.--category-color]="category.color">
+    <span class="delete__category">
       <span aria-hidden="true">{{ category.icon }}</span> {{ category.name }}
     </span>
     will be removed from your {{ category.type === 'income' ? 'income' : 'expense' }} categories.

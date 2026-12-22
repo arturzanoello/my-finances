@@ -8,18 +8,8 @@
   color: var(--ink-soft);
 }
 
-// Same highlighter stroke as the row in the list, so it's clear which one goes
 .delete__category {
   font-weight: 700;
   color: var(--ink);
-  padding-inline: 0.2em;
-  border-radius: 0.2em 0.35em 0.25em 0.4em;
-  background: linear-gradient(
-    to bottom,
-    transparent 38%,
-    color-mix(in srgb, var(--category-color) 40%, transparent) 38% 92%,
-    transparent 92%
-  );
-  box-decoration-break: clone;
-  -webkit-box-decoration-break: clone;
+  overflow-wrap: anywhere;
 }

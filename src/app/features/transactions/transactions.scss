@@ -1,14 +1,14 @@
-// One ledger across the whole page, like the categories books.
-// The row hover helps the eye follow a description across to its amount.
+// One ledger per month, newest first
 :host {
   display: block;
 }
 
-.ledger__head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 1rem 1.5rem;
-  margin-bottom: 0.875rem;
+.months {
+  display: grid;
+  gap: clamp(2.25rem, 6vw, 3.5rem);
+  margin-top: clamp(2rem, 4vw, 2.5rem);
+}
+
+.months__title {
+  margin-bottom: 0.625rem;
 }

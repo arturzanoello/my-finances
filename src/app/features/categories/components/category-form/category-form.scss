@@ -54,7 +54,7 @@
     background: var(--ink-tint);
   }
 
-  // Tinted with the chosen color, as the category will look in the list
+  // Tinted with the chosen color
   &:has(:checked) {
     background: color-mix(in srgb, var(--category-color) 25%, transparent);
     box-shadow: inset 0 0 0 2px var(--ink);

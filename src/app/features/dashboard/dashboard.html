@@ -87,11 +87,12 @@
           @let isIncome = transaction.type === 'income';
 
           <li class="ruled-list__row latest__row" [style.--category-color]="category?.color">
-            <span class="latest__icon" aria-hidden="true">{{ category?.icon ?? '🏷️' }}</span>
+            <span class="entry__icon" aria-hidden="true">{{ category?.icon ?? '🏷️' }}</span>
 
-            <span class="latest__body">
-              <span class="latest__description">{{ transaction.description }}</span>
-              <span class="latest__meta">
+            <span class="entry__body">
+              <span class="entry__description">{{ transaction.description }}</span>
+              <span class="entry__meta">
+                <span class="category-mark" aria-hidden="true"></span>
                 {{ category?.name ?? 'No category' }} ·
                 <time [attr.datetime]="transaction.date">{{
                   transaction.date | date: 'MMM d'
@@ -99,7 +100,7 @@
               </span>
             </span>
 
-            <span class="latest__amount" [class.green]="isIncome">
+            <span class="entry__amount" [class.green]="isIncome">
               {{ isIncome ? '+' : '−' }}{{ transaction.amount | currency }}
             </span>
           </li>

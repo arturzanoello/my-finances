@@ -1,5 +1,6 @@
 import { CurrencyPipe, DatePipe } from '@angular/common';
 import { Component, input, output } from '@angular/core';
+import { ICategory } from '../../../../core/models/category';
 import { ITransaction } from '../../../../core/models/transaction';
 import { RouterLink } from '@angular/router';
 
@@ -11,6 +12,7 @@ import { RouterLink } from '@angular/router';
 })
 export class Transaction {
   transaction = input.required<ITransaction>();
+  category = input<ICategory>();
 
   delete = output<void>();
 }

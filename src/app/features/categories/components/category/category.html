@@ -1,9 +1,10 @@
 @let c = category();
 
 <div class="category" [style.--category-color]="c.color">
-  <span class="category__icon" aria-hidden="true">{{ c.icon }}</span>
+  <span class="entry__icon" aria-hidden="true">{{ c.icon }}</span>
   <span class="category__name">
-    <span class="category__marker">{{ c.name }}</span>
+    <span class="category-mark" aria-hidden="true"></span>
+    <span class="entry__description">{{ c.name }}</span>
   </span>
   <div class="category__actions">
     <button
