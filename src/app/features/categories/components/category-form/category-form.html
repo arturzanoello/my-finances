@@ -1,7 +1,7 @@
 <ng-template #dialog>
   @let name = categoryForm.name();
-  <div class="dialog category-form">
-    <h2 class="dialog__title" id="category-form-title">{{ isEditing() ? 'Edit category' : 'New category' }}</h2>
+  <div class="dialog">
+    <h2 class="title title--dialog" id="category-form-title">{{ isEditing() ? 'Edit category' : 'New category' }}</h2>
 
     <div class="form-field">
       <label class="form-field__label" for="category-name">Name</label>
@@ -67,9 +67,9 @@
     }
 
     <div class="dialog__actions">
-      <button class="action action--quiet" type="button" (click)="close()">Cancel</button>
+      <button class="button button--quiet" type="button" (click)="close()">Cancel</button>
       <button
-        class="action"
+        class="button"
         type="button"
         (click)="saveCategory()"
         [disabled]="categoryForm().invalid() || loading() || categoryResource.isLoading()"

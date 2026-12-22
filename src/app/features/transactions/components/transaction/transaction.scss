@@ -1,9 +1,7 @@
-@use '../../../../shared/styles/row-action';
-
 // One line of the statement: date | description | amount | actions.
 // The date column carries the same rule as the icon column of a category row.
 // Phones keep the amount on the right and tuck the actions under it, so the
-// description gets the whole middle. Palette tokens come from the shell.
+// description gets the whole middle.
 :host {
   display: block;
   container-type: inline-size;

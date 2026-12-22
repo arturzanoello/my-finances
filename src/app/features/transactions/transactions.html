@@ -1,13 +1,13 @@
 @if (transactionsError()) {
-  <p class="transactions-status transactions-status--error" role="alert">
+  <p class="status status--error" role="alert">
     {{ transactionsError() }}
   </p>
 } @else {
   <section class="ledger" aria-labelledby="transactions-title">
     <header class="ledger__head">
-      <h1 class="ledger__title" id="transactions-title">Transactions</h1>
+      <h1 class="title" id="transactions-title">Transactions</h1>
 
-      <a class="create-button" routerLink="new">
+      <a class="button" routerLink="new">
         <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false">
           <path d="M12 5v14M5 12h14" />
         </svg>
@@ -15,13 +15,13 @@
       </a>
     </header>
 
-    <ul class="ledger__list">
+    <ul class="ruled-list">
       @for (transaction of transactionService.transactions(); track transaction.id) {
-        <li class="ledger__row">
+        <li class="ruled-list__row">
           <app-transaction [transaction]="transaction" (delete)="openDeleteModal(transaction)"/>
         </li>
       } @empty {
-        <li class="transactions-status ledger__empty">No transactions yet.</li>
+        <li class="ruled-list__empty">No transactions yet.</li>
       }
     </ul>
   </section>

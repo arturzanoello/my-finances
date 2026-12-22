@@ -4,7 +4,7 @@
   aria-labelledby="delete-title"
   aria-describedby="delete-text"
 >
-  <h2 class="dialog__title" id="delete-title">Delete category?</h2>
+  <h2 class="title title--dialog" id="delete-title">Delete category?</h2>
 
   <p class="delete__text" id="delete-text">
     <span class="delete__category" [style.--category-color]="category.color">
@@ -19,9 +19,9 @@
   }
 
   <div class="dialog__actions">
-    <button class="action action--quiet" type="button" (click)="cancel()">Cancel</button>
+    <button class="button button--quiet" type="button" (click)="cancel()">Cancel</button>
     <button
-      class="action action--danger"
+      class="button button--danger"
       type="button"
       (click)="deleteCategory()"
       [disabled]="deleteCategoryResource.isLoading() || !!deleteErrorMessage()"

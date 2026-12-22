@@ -3,21 +3,8 @@
 // sideways, get a compact sheet so the form is reached right away.
 $full-ledger: '(min-width: 960px), (min-width: 600px) and (min-height: 800px)';
 
-// Tokens are custom properties on the host so the routed login/register
-// forms (rendered inside <router-outlet>) inherit them.
 :host {
-  --auth-paper: #e6eedc;
-  --auth-rule: #c5d6b6;
-  --auth-rule-strong: #8fae8c;
-  --auth-ink: #163829;
-  --auth-ink-soft: #4a6353;
-  --auth-red: #b42318;
-  --auth-sheet: #ffffff;
-  --auth-field-line: #7d8f83;
-
   display: block;
-  font-family: 'Archivo', system-ui, sans-serif;
-  color: var(--auth-ink);
 }
 
 .auth {
@@ -43,8 +30,8 @@ $full-ledger: '(min-width: 960px), (min-width: 600px) and (min-height: 800px)';
   display: flex;
   flex-direction: column;
   padding: clamp(1.25rem, 4vw, 2.75rem) var(--pad-r) 0 var(--pad-l);
-  background: var(--auth-paper);
-  border-bottom: 1px solid var(--auth-rule-strong);
+  background: var(--paper);
+  border-bottom: 1px solid var(--rule-strong);
 
   // Double margin rule, as on a columnar pad
   &::before {
@@ -53,12 +40,12 @@ $full-ledger: '(min-width: 960px), (min-width: 600px) and (min-height: 800px)';
     inset-block: 0;
     left: var(--margin);
     width: 4px;
-    border-inline: 1px solid color-mix(in srgb, var(--auth-red) 45%, var(--auth-paper));
+    border-inline: 1px solid color-mix(in srgb, var(--red) 45%, var(--paper));
   }
 
   @media (min-width: 960px) {
     border-bottom: 0;
-    border-right: 1px solid var(--auth-rule-strong);
+    border-right: 1px solid var(--rule-strong);
   }
 }
 
@@ -98,7 +85,7 @@ $full-ledger: '(min-width: 960px), (min-width: 600px) and (min-height: 800px)';
   margin: 1rem 0 0;
   font-size: 1.0625rem;
   line-height: 1.55;
-  color: var(--auth-ink-soft);
+  color: var(--ink-soft);
 }
 
 /* Ledger ------------------------------------------------------------------- */
@@ -132,18 +119,13 @@ $full-ledger: '(min-width: 960px), (min-width: 600px) and (min-height: 800px)';
   margin-inline: calc(-1 * var(--pad-l)) calc(-1 * var(--pad-r));
   padding-inline: var(--pad-l) var(--pad-r);
   background:
-    linear-gradient(var(--auth-rule-strong) 0 0) left var(--c-date) top 0 / 1px 100% no-repeat
+    linear-gradient(var(--rule-strong) 0 0) left var(--c-date) top 0 / 1px 100% no-repeat
       content-box,
-    linear-gradient(var(--auth-rule-strong) 0 0) right calc(var(--c-amt) + var(--c-cat)) top 0 / 1px
-      100% no-repeat content-box,
-    linear-gradient(
-        to right,
-        var(--auth-rule-strong) 0 1px,
-        transparent 0 3px,
-        var(--auth-rule-strong) 0
-      )
+    linear-gradient(var(--rule-strong) 0 0) right calc(var(--c-amt) + var(--c-cat)) top 0 / 1px 100%
+      no-repeat content-box,
+    linear-gradient(to right, var(--rule-strong) 0 1px, transparent 0 3px, var(--rule-strong) 0)
       right var(--c-amt) top 0 / 4px 100% no-repeat content-box,
-    repeating-linear-gradient(transparent 0 calc(var(--row) - 1px), var(--auth-rule) 0 var(--row));
+    repeating-linear-gradient(transparent 0 calc(var(--row) - 1px), var(--rule) 0 var(--row));
 }
 
 .ledger__row {
@@ -179,21 +161,17 @@ $full-ledger: '(min-width: 960px), (min-width: 600px) and (min-height: 800px)';
   font-size: 0.8125rem;
   font-stretch: 75%;
   font-weight: 600;
-  color: var(--auth-ink-soft);
-  box-shadow: inset 0 -1px 0 var(--auth-rule-strong);
+  color: var(--ink-soft);
+  box-shadow: inset 0 -1px 0 var(--rule-strong);
 }
 
 .ledger__cat {
   display: none;
-  color: var(--auth-ink-soft);
+  color: var(--ink-soft);
 }
 
 .ledger__amt {
   text-align: right;
-
-  &--out {
-    color: var(--auth-red);
-  }
 }
 
 // Accounting convention: single rule above the total, double rule below
@@ -210,7 +188,7 @@ $full-ledger: '(min-width: 960px), (min-width: 600px) and (min-height: 800px)';
       inset-inline: 0;
       bottom: -4px;
       height: 5px;
-      border-block: 1px solid var(--auth-ink);
+      border-block: 1px solid var(--ink);
       transform-origin: right;
     }
   }
@@ -242,7 +220,7 @@ $full-ledger: '(min-width: 960px), (min-width: 600px) and (min-height: 800px)';
   }
 
   .ledger__row--total > .ledger__amt {
-    box-shadow: inset 0 1px 0 var(--auth-ink);
+    box-shadow: inset 0 1px 0 var(--ink);
   }
 }
 
@@ -253,7 +231,7 @@ $full-ledger: '(min-width: 960px), (min-width: 600px) and (min-height: 800px)';
   display: grid;
   place-items: start;
   padding: clamp(1.75rem, 6vw, 4rem) var(--pad-r) clamp(2.5rem, 8vw, 4rem) var(--pad-l);
-  background: var(--auth-sheet);
+  background: var(--sheet);
 
   @media (min-width: 960px) {
     place-items: center;
@@ -270,7 +248,7 @@ $full-ledger: '(min-width: 960px), (min-width: 600px) and (min-height: 800px)';
   display: flex;
   gap: 1.75rem;
   margin-bottom: clamp(1.5rem, 5vh, 3rem);
-  box-shadow: inset 0 -1px 0 var(--auth-rule);
+  box-shadow: inset 0 -1px 0 var(--rule);
 }
 
 .switch__link {
@@ -278,7 +256,7 @@ $full-ledger: '(min-width: 960px), (min-width: 600px) and (min-height: 800px)';
   padding: 0.5rem 0 0.875rem;
   font-size: 0.9375rem;
   font-weight: 600;
-  color: var(--auth-ink-soft);
+  color: var(--ink-soft);
   text-decoration: none;
   transition: color 150ms ease;
 
@@ -297,7 +275,7 @@ $full-ledger: '(min-width: 960px), (min-width: 600px) and (min-height: 800px)';
 
   &:hover,
   &.is-active {
-    color: var(--auth-ink);
+    color: var(--ink);
   }
 
   &.is-active::after {
@@ -305,7 +283,7 @@ $full-ledger: '(min-width: 960px), (min-width: 600px) and (min-height: 800px)';
   }
 
   &:focus-visible {
-    outline: 2px solid var(--auth-ink);
+    outline: 2px solid var(--ink);
     outline-offset: 3px;
     border-radius: 2px;
   }

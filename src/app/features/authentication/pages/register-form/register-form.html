@@ -8,11 +8,11 @@
     <p class="auth-form__lede">All it takes is your name, an email and a password.</p>
   </header>
 
-  <div class="auth-field">
-    <label class="auth-field__label" for="register-name">Name</label>
+  <div class="form-field">
+    <label class="form-field__label" for="register-name">Name</label>
     <input
       [formField]="registerForm.name"
-      class="auth-field__input"
+      class="form-field__input"
       id="register-name"
       type="text"
       autocomplete="name"
@@ -24,11 +24,11 @@
 
 
 
-  <div class="auth-field">
-    <label class="auth-field__label" for="register-email">Email</label>
+  <div class="form-field">
+    <label class="form-field__label" for="register-email">Email</label>
     <input
       [formField]="registerForm.email"
-      class="auth-field__input"
+      class="form-field__input"
       id="register-email"
       type="email"
       inputmode="email"
@@ -41,11 +41,11 @@
   </div>
 
 
-  <div class="auth-field">
-    <label class="auth-field__label" for="register-password">Password</label>
+  <div class="form-field">
+    <label class="form-field__label" for="register-password">Password</label>
     <input
       [formField]="registerForm.password"
-      class="auth-field__input"
+      class="form-field__input"
       id="register-password"
       type="password"
       autocomplete="new-password"
@@ -55,7 +55,7 @@
     }
   </div>
 
-  <button class="auth-form__submit" (click)="register()" [disabled]="registerResource.isLoading()">Create account</button>
+  <button class="button button--large auth-form__submit" (click)="register()" [disabled]="registerResource.isLoading()">Create account</button>
 
   @if(errorMessage()){
     <p class="error">{{ errorMessage() }}</p>

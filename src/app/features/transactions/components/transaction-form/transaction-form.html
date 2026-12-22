@@ -4,8 +4,8 @@
   @let categoryId = transactionForm.categoryId();
   @let date = transactionForm.date();
   @let notes = transactionForm.notes();
-  <div class="dialog transaction-form">
-    <h2 class="dialog__title" id="transaction-form-title">
+  <div class="dialog">
+    <h2 class="title title--dialog" id="transaction-form-title">
       {{ isEditing() ? 'Edit transaction' : 'New transaction' }}
     </h2>
 
@@ -109,8 +109,8 @@
     }
 
     <div class="dialog__actions">
-      <button class="action action--quiet" type="button" (click)="close()">Cancel</button>
-      <button class="action" type="button" (click)="saveTransaction()" [disabled]="transactionForm().invalid() || loading()">
+      <button class="button button--quiet" type="button" (click)="close()">Cancel</button>
+      <button class="button" type="button" (click)="saveTransaction()" [disabled]="transactionForm().invalid() || loading()">
         {{ isEditing() ? 'Save' : 'Create' }}
       </button>
     </div>
