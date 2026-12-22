@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 22 22">
+  <!-- Same coin as .brand__coin in the header: 20px, 3px rim, 2px offset shadow -->
+  <circle cx="12" cy="12" r="10" fill="#d97706" />
+  <circle cx="10" cy="10" r="10" fill="#f59e0b" />
+  <circle cx="10" cy="10" r="7" fill="#fbbf24" />
+</svg>

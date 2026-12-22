@@ -10,9 +10,9 @@ export const errorInterceptor: HttpInterceptorFn = (req, next) => {
 
   return next(req).pipe(
     catchError((error: HttpErrorResponse) => {
-      const isAuthRequest = req.url.includes('/auth/');
+      const isLoginOrRegister = /\/auth\/(login|register)$/.test(req.url);
 
-      if (error.status === 401 && !isAuthRequest) {
+      if (error.status === 401 && !isLoginOrRegister) {
         authService.logout();
         router.navigate(['/auth/login'], {
           queryParams: { returnUrl: router.url },

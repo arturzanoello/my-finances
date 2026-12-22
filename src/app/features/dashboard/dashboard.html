@@ -1,1 +1,118 @@
-<p>dashboard works!</p>
+<section class="dashboard" aria-labelledby="dashboard-title">
+  <header class="dashboard__head">
+    <div class="dashboard__intro">
+      <h1 class="dashboard__title" id="dashboard-title">{{ greeting() }}</h1>
+      <p class="dashboard__lede">Your summary for {{ selectedMonth() | monthYear }}.</p>
+    </div>
+
+    <div class="month-picker" role="group" aria-label="Choose the month">
+      <button
+        class="month-picker__step"
+        type="button"
+        aria-label="Previous month"
+        title="Previous month"
+        (click)="changeMonth(-1)"
+      >
+        ‹
+      </button>
+      <input
+        class="month-picker__input"
+        type="month"
+        aria-label="Month"
+        [value]="selectedMonth()"
+        [max]="currentMonth"
+        (change)="onMonthInput($event)"
+      />
+      <button
+        class="month-picker__step"
+        type="button"
+        aria-label="Next month"
+        title="Next month"
+        [disabled]="isCurrentMonth()"
+        (click)="changeMonth(1)"
+      >
+        ›
+      </button>
+    </div>
+  </header>
+
+  @if (errorMessage()) {
+    <p class="dashboard-status dashboard-status--error" role="alert">{{ errorMessage() }}</p>
+  } @else if (ready()) {
+    @let change = expenseChange();
+    @let rate = savingsRate();
+
+    <div class="stats">
+      <app-stat-card title="Income" icon="💰" variant="income" [amount]="summary().totalIncome">
+        {{ incomeCount() }} {{ incomeCount() === 1 ? 'entry' : 'entries' }}
+      </app-stat-card>
+
+      <app-stat-card
+        title="Expenses"
+        icon="🧾"
+        variant="expense"
+        [amount]="summary().totalExpense"
+      >
+        @if (change === null) {
+          No expenses in {{ previousMonth() | monthYear }} to compare
+        } @else if (change === 0) {
+          Same as {{ previousMonth() | monthYear }}
+        } @else {
+          <span class="trend" [appSignedValue]="-change">
+            <span aria-hidden="true">{{ change > 0 ? '▲' : '▼' }}</span>
+            {{ (change > 0 ? change : -change) | number: '1.0-1' }}%
+            {{ change > 0 ? 'more' : 'less' }}
+          </span>
+          than {{ previousMonth() | monthYear }}
+        }
+      </app-stat-card>
+
+      <app-stat-card title="Balance" icon="⚖️" variant="balance" [amount]="summary().total">
+        @if (rate === null) {
+          No income this month
+        } @else if (rate >= 0) {
+          <span class="trend" [appSignedValue]="rate">{{ rate | percent: '1.0-0' }}</span>
+          of income saved
+        } @else {
+          <span class="trend" [appSignedValue]="rate">{{ -rate | percent: '1.0-0' }}</span>
+          more spent than earned
+        }
+      </app-stat-card>
+    </div>
+
+    <section class="latest" aria-labelledby="latest-title">
+      <header class="latest__head">
+        <h2 class="latest__title" id="latest-title">Latest transactions</h2>
+        <a class="latest__all" routerLink="/transactions">See all</a>
+      </header>
+
+      <ul class="latest__list">
+        @for (transaction of latestTransactions(); track transaction.id) {
+          @let category = categoriesById().get(transaction.categoryId);
+          @let isIncome = transaction.type === 'income';
+
+          <li class="latest__row" [style.--category-color]="category?.color">
+            <span class="latest__icon" aria-hidden="true">{{ category?.icon ?? '🏷️' }}</span>
+
+            <span class="latest__body">
+              <span class="latest__description">{{ transaction.description }}</span>
+              <span class="latest__meta">
+                {{ category?.name ?? 'No category' }} ·
+                <time [attr.datetime]="transaction.date">{{ transaction.date | date: 'MMM d' }}</time>
+              </span>
+            </span>
+
+            <span
+              class="latest__amount"
+              [appSignedValue]="isIncome ? transaction.amount : -transaction.amount"
+            >
+              {{ isIncome ? '+' : '−' }}{{ transaction.amount | currency }}
+            </span>
+          </li>
+        } @empty {
+          <li class="latest__empty">No transactions in {{ selectedMonth() | monthYear }}.</li>
+        }
+      </ul>
+    </section>
+  }
+</section>

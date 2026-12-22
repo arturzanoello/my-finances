@@ -3,11 +3,13 @@ import { inject, Service, signal } from '@angular/core';
 import { IAuthSuccessResponse, IUser } from '../models/user';
 import { AuthTokenService } from './auth-token';
 import { tap } from 'rxjs';
+import { API_URL } from '../configs/config';
 
 @Service()
 export class AuthService {
   private readonly _httpClient = inject(HttpClient);
   private readonly _authToken = inject(AuthTokenService);
+  private readonly _apiUrl = inject(API_URL);
 
   private readonly user = signal<IUser | undefined>(undefined);
 
@@ -15,7 +17,7 @@ export class AuthService {
 
   login(email: string, password: string) {
     return this._httpClient
-      .post<IAuthSuccessResponse>('http://localhost:3000/auth/login', {
+      .post<IAuthSuccessResponse>(`${this._apiUrl}/auth/login`, {
         email,
         password,
       })
@@ -27,7 +29,7 @@ export class AuthService {
 
   register(name: string, email: string, password: string) {
     return this._httpClient
-      .post<IAuthSuccessResponse>('http://localhost:3000/auth/register', {
+      .post<IAuthSuccessResponse>(`${this._apiUrl}/auth/register`, {
         name,
         email,
         password,
@@ -36,6 +38,12 @@ export class AuthService {
         tap((user) => this.user.set(user.user)),
         tap((user) => this._authToken.saveToken(user.token)),
       );
+  }
+
+  loadCurrentUser() {
+    return this._httpClient
+      .get<IUser>(`${this._apiUrl}/auth/me`)
+      .pipe(tap((user) => this.user.set(user)));
   }
 
   logout() {

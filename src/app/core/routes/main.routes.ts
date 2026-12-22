@@ -1,7 +1,11 @@
 import { Routes } from '@angular/router';
 
 export const MAIN_ROUTES: Routes = [
-  { path: '', redirectTo: 'categories', pathMatch: 'full' },
+  { path: '', redirectTo: 'dashboard', pathMatch: 'full' },
+  {
+    path: 'dashboard',
+    loadComponent: () => import('../../features/dashboard/dashboard').then((m) => m.Dashboard),
+  },
   {
     path: 'categories',
     loadComponent: () => import('../../features/categories/categories').then((m) => m.Categories),

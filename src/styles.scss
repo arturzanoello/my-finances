@@ -407,3 +407,18 @@ textarea.input {
     --chip-color: var(--color-danger);
   }
 }
+
+/* ==========================================================================
+   Signed values
+   Set by the appSignedValue directive. They live here, not in the directive,
+   because a class set by a directive is styled by the element's own component.
+   <span [appSignedValue]="balance">{{ balance | currency }}</span>
+   ========================================================================== */
+
+.green {
+  color: var(--green, var(--color-success));
+}
+
+.red {
+  color: var(--red, var(--color-danger));
+}

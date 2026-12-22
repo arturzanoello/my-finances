@@ -1,0 +1,12 @@
+<article class="stat-card">
+  <header class="stat-card__head">
+    <span class="stat-card__icon" aria-hidden="true">{{ icon() }}</span>
+    <h2 class="stat-card__title">{{ title() }}</h2>
+  </header>
+
+  <p class="stat-card__amount">{{ amount() | currency }}</p>
+
+  <footer class="stat-card__footer">
+    <ng-content />
+  </footer>
+</article>

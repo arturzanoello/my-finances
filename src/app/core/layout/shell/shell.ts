@@ -1,5 +1,7 @@
-import { Component } from '@angular/core';
+import { Component, inject } from '@angular/core';
+import { rxResource } from '@angular/core/rxjs-interop';
 import { RouterOutlet } from '@angular/router';
+import { AuthService } from '../../services/auth';
 import { Header } from '../header/header';
 
 @Component({
@@ -8,4 +10,10 @@ import { Header } from '../header/header';
   styleUrl: './shell.scss',
   templateUrl: './shell.html',
 })
-export class Shell {}
+export class Shell {
+  private readonly _authService = inject(AuthService);
+
+  protected readonly currentUser = rxResource({
+    stream: () => this._authService.loadCurrentUser(),
+  });
+}
