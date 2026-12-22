@@ -1,80 +1,81 @@
-@let name = categoryForm.name();
-
-<div class="dialog">
-  <h2 class="dialog__title">{{ isEditing ? 'Edit category' : 'New category' }}</h2>
-
-  <div class="form-field">
-    <label class="form-field__label" for="category-name">Name</label>
-    <input
-      [formField]="categoryForm.name"
-      class="form-field__input"
-      id="category-name"
-      type="text"
-      autocomplete="off"
-      placeholder="Groceries"
-    />
-    @if (name.invalid() && name.touched()) {
-      <p class="error">{{ name.errors()[0].message }}</p>
-    }
-  </div>
-
-  <div class="category-form__pair">
-    <div class="form-field">
-      <span class="form-field__label" id="category-type-label">Type</span>
-      <mat-form-field class="form-field__select" appearance="outline" subscriptSizing="dynamic">
-        <mat-select [formField]="categoryForm.type" aria-labelledby="category-type-label">
-          <mat-option value="expense">Expense</mat-option>
-          <mat-option value="income">Income</mat-option>
-        </mat-select>
-      </mat-form-field>
-    </div>
+<ng-template #dialog>
+  @let name = categoryForm.name();
+  <div class="dialog category-form">
+    <h2 class="dialog__title" id="category-form-title">{{ isEditing() ? 'Edit category' : 'New category' }}</h2>
 
     <div class="form-field">
-      <label class="form-field__label" for="category-color">Color</label>
+      <label class="form-field__label" for="category-name">Name</label>
       <input
-        [formField]="categoryForm.color"
-        class="form-field__input form-field__input--color"
-        id="category-color"
-        type="color"
+        [formField]="categoryForm.name"
+        class="form-field__input"
+        id="category-name"
+        type="text"
+        autocomplete="off"
+        placeholder="Groceries"
       />
-    </div>
-  </div>
-
-  <div class="form-field">
-    <span class="form-field__label" id="category-icon-label">Icon</span>
-    <div
-      class="icon-picker"
-      role="radiogroup"
-      aria-labelledby="category-icon-label"
-      [style.--category-color]="categoryForm.color().value()"
-    >
-      @for (icon of icons; track icon) {
-        <label class="icon-picker__option">
-          <input
-            [formField]="categoryForm.icon"
-            class="icon-picker__radio"
-            type="radio"
-            [value]="icon"
-          />
-          {{ icon }}
-        </label>
+      @if (name.invalid() && name.touched()) {
+        <p class="error">{{ name.errors()[0].message }}</p>
       }
     </div>
-  </div>
 
-  @if (saveErrorMessage()) {
-    <p class="error" role="alert">{{ saveErrorMessage() }}</p>
-  }
+    <div class="category-form__pair">
+      <div class="form-field">
+        <span class="form-field__label" id="category-type-label">Type</span>
+        <mat-form-field class="form-field__select" appearance="outline" subscriptSizing="dynamic">
+          <mat-select [formField]="categoryForm.type" aria-labelledby="category-type-label">
+            <mat-option value="expense">Expense</mat-option>
+            <mat-option value="income">Income</mat-option>
+          </mat-select>
+        </mat-form-field>
+      </div>
 
-  <div class="dialog__actions">
-    <button class="action action--quiet" type="button" (click)="cancel()">Cancel</button>
-    <button
-      class="action"
-      type="button"
-      (click)="saveCategory()"
-      [disabled]="categoryForm().invalid() || saveCategoryResource.isLoading()"
-    >
-      {{ isEditing ? 'Save' : 'Create' }}
-    </button>
+      <div class="form-field">
+        <label class="form-field__label" for="category-color">Color</label>
+        <input
+          [formField]="categoryForm.color"
+          class="form-field__input form-field__input--color"
+          id="category-color"
+          type="color"
+        />
+      </div>
+    </div>
+
+    <div class="form-field">
+      <span class="form-field__label" id="category-icon-label">Icon</span>
+      <div
+        class="icon-picker"
+        role="radiogroup"
+        aria-labelledby="category-icon-label"
+        [style.--category-color]="categoryForm.color().value()"
+      >
+        @for (icon of icons(); track icon) {
+          <label class="icon-picker__option">
+            <input
+              [formField]="categoryForm.icon"
+              class="icon-picker__radio"
+              type="radio"
+              [value]="icon"
+            />
+            {{ icon }}
+          </label>
+        }
+      </div>
+    </div>
+
+    @if (saveError()) {
+      <p class="error" role="alert">{{ saveError() }}</p>
+    }
+
+    <div class="dialog__actions">
+      <button class="action action--quiet" type="button" (click)="close()">Cancel</button>
+      <button
+        class="action"
+        type="button"
+        (click)="saveCategory()"
+        [disabled]="categoryForm().invalid() || loading() || categoryResource.isLoading()"
+      >
+        {{ isEditing() ? 'Save' : 'Create' }}
+      </button>
+    </div>
   </div>
-</div>
+</ng-template>

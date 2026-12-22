@@ -4,7 +4,7 @@
   <p class="categories-status categories-status--error" role="alert">{{ errorMessage() }}</p>
 } @else {
   <div class="toolbar">
-    <button class="create-button" type="button" (click)="openForm()">
+    <button class="create-button" type="button" routerLink="new">
       <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false">
         <path d="M12 5v14M5 12h14" />
       </svg>
@@ -20,7 +20,6 @@
           <li class="book__row">
             <app-category
               [category]="category"
-              (edit)="openForm(category)"
               (remove)="openDeleteConfirmation(category)"
             />
           </li>
@@ -37,7 +36,6 @@
           <li class="book__row">
             <app-category
               [category]="category"
-              (edit)="openForm(category)"
               (remove)="openDeleteConfirmation(category)"
             />
           </li>
@@ -48,3 +46,5 @@
     </section>
   </div>
 }
+
+<router-outlet />

@@ -1,4 +1,9 @@
 <ng-template #dialog>
+  @let description = transactionForm.description();
+  @let amount = transactionForm.amount();
+  @let categoryId = transactionForm.categoryId();
+  @let date = transactionForm.date();
+  @let notes = transactionForm.notes();
   <div class="dialog transaction-form">
     <h2 class="dialog__title" id="transaction-form-title">
       {{ isEditing() ? 'Edit transaction' : 'New transaction' }}
@@ -14,6 +19,9 @@
         autocomplete="off"
         placeholder="Monthly groceries"
       />
+      @if (description.invalid() && description.touched()) {
+        <p class="error">{{ description.errors()[0].message }}</p>
+      }
     </div>
 
     <div class="transaction-form__pair">
@@ -40,6 +48,9 @@
             }
           </mat-select>
         </mat-form-field>
+        @if (categoryId.invalid() && categoryId.touched()) {
+          <p class="error">{{ categoryId.errors()[0].message }}</p>
+        }
       </div>
     </div>
 
@@ -57,6 +68,9 @@
             step="0.01"
             placeholder="0.00"
           />
+          @if (amount.invalid() && amount.touched()) {
+            <p class="error">{{ amount.errors()[0].message }}</p>
+          }
         </div>
       </div>
 
@@ -69,6 +83,9 @@
           id="transaction-date"
           type="date"
         />
+        @if( date.invalid() && date.touched()){
+          <p class="error">{{ date.errors()[0].message }}</p>
+        }
       </div>
     </div>
 
@@ -82,6 +99,9 @@
         id="transaction-notes"
         rows="2"
       ></textarea>
+      @if( notes.invalid() && notes.touched()){
+        <p class="error">{{ notes.errors()[0].message }}</p>
+      }
     </div>
 
     @if (saveError()) {
@@ -90,7 +110,7 @@
 
     <div class="dialog__actions">
       <button class="action action--quiet" type="button" (click)="close()">Cancel</button>
-      <button class="action" type="button" (click)="saveTransaction()" [disabled]="loading()">
+      <button class="action" type="button" (click)="saveTransaction()" [disabled]="transactionForm().invalid() || loading()">
         {{ isEditing() ? 'Save' : 'Create' }}
       </button>
     </div>

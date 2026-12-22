@@ -13,7 +13,15 @@ import {
 import { Dialog } from '@angular/cdk/dialog';
 import { TransactionService } from '../../../../core/services/transaction';
 import { INewTransaction } from '../../../../core/models/transaction';
-import { form, required, min, FormField } from '@angular/forms/signals';
+import {
+  form,
+  required,
+  min,
+  FormField,
+  minLength,
+  validate,
+  maxLength,
+} from '@angular/forms/signals';
 import { HttpErrorResponse } from '@angular/common/http';
 import { setErrorMessage } from '../../../../shared/utils/set-error-message';
 import { toIsoDate } from '../../../../shared/utils/iso-date';
@@ -78,13 +86,24 @@ export class TransactionForm {
 
   transactionForm = form(this.transactionModel, (fieldPath) => {
     required(fieldPath.description, { message: 'Description is required.' });
+    minLength(fieldPath.description, 3, {
+      message: 'Description must have at least 3 characters.',
+    });
+    maxLength(fieldPath.description, 60, {
+      message: 'Description must have at most 60 characters.',
+    });
 
     required(fieldPath.amount, { message: 'Amount is required.' });
-    min(fieldPath.amount, 0.1, { message: 'Amount require more than 0. ' });
+    min(fieldPath.amount, 0.01, { message: 'Amount must be greater than 0.' });
 
-    required(fieldPath.categoryId, { message: 'Category is required.' });
+    min(fieldPath.categoryId, 1, { message: 'Category is required.' });
 
-    required(fieldPath.date, { message: 'Date is required. ' });
+    required(fieldPath.date, { message: 'Date is required.' });
+    validate(fieldPath.date, ({ value }) =>
+      value() > this.today ? { kind: 'futureDate', message: "Date can't be in the future." } : null,
+    );
+
+    maxLength(fieldPath.notes, 200, { message: 'Notes must have at most 200 characters.' });
   });
 
   constructor() {

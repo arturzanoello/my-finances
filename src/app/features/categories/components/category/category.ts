@@ -1,8 +1,9 @@
 import { Component, input, output } from '@angular/core';
 import { ICategory } from '../../../../core/models/category';
+import { RouterLink } from '@angular/router';
 
 @Component({
-  imports: [],
+  imports: [RouterLink],
   selector: 'app-category',
   styleUrl: './category.scss',
   templateUrl: './category.html',
@@ -10,6 +11,5 @@ import { ICategory } from '../../../../core/models/category';
 export class Category {
   category = input.required<ICategory>();
 
-  edit = output<void>();
   remove = output<void>();
 }

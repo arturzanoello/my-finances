@@ -5,11 +5,11 @@ import { setErrorMessage } from '../../shared/utils/set-error-message';
 import { Category } from './components/category/category';
 import { Dialog } from '@angular/cdk/dialog';
 import { ICategory } from '../../core/models/category';
-import { CategoryForm } from './components/category-form/category-form';
 import { DeleteCategory } from './components/delete-category/delete-category';
+import { RouterLink, RouterOutlet } from '@angular/router';
 
 @Component({
-  imports: [Category],
+  imports: [Category, RouterLink, RouterOutlet],
   selector: 'app-categories',
   styleUrl: './categories.scss',
   templateUrl: './categories.html',
@@ -25,10 +25,6 @@ export class Categories {
   loading = computed(() => this.categoryResource.isLoading());
 
   errorMessage = computed(() => setErrorMessage(this.categoryResource.error()));
-
-  openForm(category?: ICategory) {
-    this._dialog.open(CategoryForm, { data: category });
-  }
 
   openDeleteConfirmation(category: ICategory) {
     this._dialog.open(DeleteCategory, { data: category });

@@ -31,8 +31,8 @@ export class CategoryService {
       .pipe(tap((categories) => this.categoriesList.set(categories)));
   }
 
-  getById(id: number) {
-    return computed(() => this.categoriesList().find((c) => c.id === id));
+  getById(id: number): Observable<ICategory> {
+    return this._httpClient.get<ICategory>(`${this.apiUrl}/categories/${id}`);
   }
 
   create(newCategory: INewCategory): Observable<ICategory> {
@@ -41,7 +41,7 @@ export class CategoryService {
       .pipe(tap((created) => this.categoriesList.update((categories) => [...categories, created])));
   }
 
-  update(id: number, category: ICategory): Observable<ICategory> {
+  update(id: number, category: INewCategory): Observable<ICategory> {
     return this._httpClient
       .put<ICategory>(`${this.apiUrl}/categories/${id}`, category)
       .pipe(

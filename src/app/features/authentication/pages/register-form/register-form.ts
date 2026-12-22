@@ -1,6 +1,6 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { AuthService } from '../../../../core/services/auth';
-import { email, form, minLength, required, FormField } from '@angular/forms/signals';
+import { email, form, minLength, required, FormField, submit } from '@angular/forms/signals';
 import { rxResource } from '@angular/core/rxjs-interop';
 import { tap } from 'rxjs';
 import { Router } from '@angular/router';
@@ -46,8 +46,8 @@ export class RegisterForm {
   errorMessage = computed(() => setErrorMessage(this.registerResource.error()));
 
   register() {
-    const value = this.registerForm().value();
-
-    this.registerParams.set(value);
+    submit(this.registerForm, async () => {
+      this.registerParams.set(this.registerForm().value());
+    });
   }
 }

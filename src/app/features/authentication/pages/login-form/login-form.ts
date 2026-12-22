@@ -1,6 +1,6 @@
 import { Component, computed, inject, linkedSignal, signal } from '@angular/core';
 import { AuthService } from '../../../../core/services/auth';
-import { email, form, FormField, minLength, required } from '@angular/forms/signals';
+import { email, form, FormField, minLength, required, submit } from '@angular/forms/signals';
 import { rxResource } from '@angular/core/rxjs-interop';
 import { tap } from 'rxjs';
 import { Router } from '@angular/router';
@@ -32,7 +32,7 @@ export class LoginForm {
 
   authParams = signal<ILoginForm | undefined>(undefined);
 
-  authResouce = rxResource({
+  authResource = rxResource({
     params: () => this.authParams(),
     stream: ({ params }) =>
       this._authService
@@ -40,11 +40,11 @@ export class LoginForm {
         .pipe(tap(() => this._router.navigate(['/']))),
   });
 
-  errorMessage = computed(() => setErrorMessage(this.authResouce.error()));
+  errorMessage = computed(() => setErrorMessage(this.authResource.error()));
 
   login() {
-    const value = this.authForm().value();
-
-    this.authParams.set(value);
+    submit(this.authForm, async () => {
+      this.authParams.set(this.authForm().value());
+    });
   }
 }

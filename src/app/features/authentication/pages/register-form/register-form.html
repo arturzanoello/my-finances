@@ -55,7 +55,7 @@
     }
   </div>
 
-  <button class="auth-form__submit" (click)="register()">Create account</button>
+  <button class="auth-form__submit" (click)="register()" [disabled]="registerResource.isLoading()">Create account</button>
 
   @if(errorMessage()){
     <p class="error">{{ errorMessage() }}</p>

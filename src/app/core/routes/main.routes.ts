@@ -1,9 +1,26 @@
 import { Routes } from '@angular/router';
 
 export const MAIN_ROUTES: Routes = [
+  { path: '', redirectTo: 'categories', pathMatch: 'full' },
   {
-    path: '',
+    path: 'categories',
     loadComponent: () => import('../../features/categories/categories').then((m) => m.Categories),
+    children: [
+      {
+        path: 'new',
+        loadComponent: () =>
+          import('../../features/categories/components/category-form/category-form').then(
+            (m) => m.CategoryForm,
+          ),
+      },
+      {
+        path: ':id',
+        loadComponent: () =>
+          import('../../features/categories/components/category-form/category-form').then(
+            (m) => m.CategoryForm,
+          ),
+      },
+    ],
   },
   {
     path: 'transactions',

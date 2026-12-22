@@ -41,7 +41,7 @@
 
 
 
-  <button class="auth-form__submit" (click)="login()" [disabled]="authResouce.isLoading()">Sign in</button>
+  <button class="auth-form__submit" (click)="login()" [disabled]="authResource.isLoading()">Sign in</button>
 
   @if (errorMessage()) {
     <p class="error">{{ errorMessage() }}</p>

@@ -1,13 +1,25 @@
-import { DIALOG_DATA, DialogRef } from '@angular/cdk/dialog';
-import { Component, computed, inject, signal } from '@angular/core';
-import { ICategory, INewCategory } from '../../../../core/models/category';
+import { Dialog } from '@angular/cdk/dialog';
+import {
+  afterNextRender,
+  Component,
+  computed,
+  DestroyRef,
+  inject,
+  input,
+  linkedSignal,
+  signal,
+  TemplateRef,
+  viewChild,
+} from '@angular/core';
+import { INewCategory } from '../../../../core/models/category';
 import { form, required, FormField, minLength, maxLength } from '@angular/forms/signals';
 import { CategoryService } from '../../../../core/services/category';
-import { rxResource } from '@angular/core/rxjs-interop';
 import { MatSelectModule } from '@angular/material/select';
-import { tap } from 'rxjs';
 import { setErrorMessage } from '../../../../shared/utils/set-error-message';
 import { CATEGORY_ICONS } from './category-icons';
+import { HttpErrorResponse } from '@angular/common/http';
+import { rxResource } from '@angular/core/rxjs-interop';
+import { Router } from '@angular/router';
 
 @Component({
   imports: [FormField, MatSelectModule],
@@ -16,32 +28,47 @@ import { CATEGORY_ICONS } from './category-icons';
   templateUrl: './category-form.html',
 })
 export class CategoryForm {
-  private readonly dialogRef = inject<DialogRef<ICategory>>(DialogRef);
+  private readonly _dialog = inject(Dialog);
+  private readonly _destroyRef = inject(DestroyRef);
   private readonly _categoryService = inject(CategoryService);
+  private readonly _router = inject(Router);
 
-  protected readonly category = inject<ICategory | null>(DIALOG_DATA);
+  private readonly _dialogTemplate = viewChild.required<TemplateRef<unknown>>('dialog');
 
-  protected readonly icons =
-    this.category && !CATEGORY_ICONS.includes(this.category.icon)
-      ? [this.category.icon, ...CATEGORY_ICONS]
+  readonly id = input<string>();
+
+  protected readonly isEditing = computed(() => !!this.id());
+  protected readonly loading = signal<boolean>(false);
+  protected readonly saveError = signal<string | null>(null);
+
+  categoryResource = rxResource({
+    params: () => this.id(),
+    stream: ({ params }) => this._categoryService.getById(Number(params)),
+  });
+
+  protected readonly icons = computed(() => {
+    const current = this.categoryResource.value()?.icon;
+    return current && !CATEGORY_ICONS.includes(current)
+      ? [current, ...CATEGORY_ICONS]
       : CATEGORY_ICONS;
+  });
 
-  protected readonly isEditing = !!this.category;
-
-  protected readonly model = signal<INewCategory>(
-    this.category
+  protected readonly model = linkedSignal<INewCategory>(() => {
+    const c = this.categoryResource.value();
+    return c
       ? {
-          name: this.category.name,
-          type: this.category.type,
-          color: this.category.color,
-          icon: this.category.icon,
+          name: c.name,
+          type: c.type,
+          color: c.color,
+          icon: c.icon,
         }
-      : { name: '', type: 'expense', color: '#16a34a', icon: '🏷️' },
-  );
+      : { name: '', type: 'expense', color: '#16a34a', icon: '🏷️' };
+  });
+
   protected readonly categoryForm = form(this.model, (fieldPath) => {
     required(fieldPath.name, { message: 'Name is required.' });
-    minLength(fieldPath.name, 2, { message: 'Name require at least 2 characters.' });
-    maxLength(fieldPath.name, 30, { message: 'Name has more than characters.' });
+    minLength(fieldPath.name, 2, { message: 'Description must have at least 3 characters.' });
+    maxLength(fieldPath.name, 30, { message: 'Name must have at most 30 characters.' });
 
     required(fieldPath.type, { message: 'Type is required.' });
 
@@ -50,28 +77,60 @@ export class CategoryForm {
     required(fieldPath.color, { message: 'Color is required.' });
   });
 
-  saveCategoryParams = signal<INewCategory | undefined>(undefined);
+  constructor() {
+    // Template is only available after the first render
+    afterNextRender(() => this.openDialog());
+  }
 
-  saveCategoryResource = rxResource({
-    params: () => this.saveCategoryParams(),
-    stream: ({ params }) => {
-      const request = this.category
-        ? this._categoryService.update(this.category.id, { ...params, id: this.category.id })
-        : this._categoryService.create(params);
+  private openDialog() {
+    const dialogRef = this._dialog.open(this._dialogTemplate(), {
+      ariaLabelledBy: 'category-form-title',
+    });
 
-      return request.pipe(tap(() => this.dialogRef.close()));
-    },
-  });
+    const closed = dialogRef.closed.subscribe(() => this.close());
+
+    // Unsubscribe first so leaving the route doesn't navigate again
+    this._destroyRef.onDestroy(() => {
+      closed.unsubscribe();
+      dialogRef.close();
+    });
+  }
+
+  // saveCategoryParams = signal<INewCategory | undefined>(undefined);
+
+  // saveCategoryResource = rxResource({
+  //   params: () => this.saveCategoryParams(),
+  //   stream: ({ params }) => {
+  //     const request = this.category
+  //       ? this._categoryService.update(this.category.id, { ...params, id: this.category.id })
+  //       : this._categoryService.create(params);
+
+  //     return request.pipe(tap(() => this._dialogRef.close()));
+  //   },
+  // });
+
+  // saveErrorMessage = computed(() => setErrorMessage(this.saveCategoryResource.error()));
 
   saveCategory() {
     const value = this.categoryForm().value();
+    const id = this.id();
+    const request = id
+      ? this._categoryService.update(Number(id), value)
+      : this._categoryService.create(value);
 
-    this.saveCategoryParams.set(value);
+    this.loading.set(true);
+    this.saveError.set(null);
+
+    request.subscribe({
+      next: () => this.close(),
+      error: (error: HttpErrorResponse) => {
+        this.saveError.set(setErrorMessage(error));
+        this.loading.set(false);
+      },
+    });
   }
 
-  saveErrorMessage = computed(() => setErrorMessage(this.saveCategoryResource.error()));
-
-  cancel() {
-    this.dialogRef.close();
+  close() {
+    this._router.navigate(['/categories']);
   }
 }
