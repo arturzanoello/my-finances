@@ -47,7 +47,7 @@ export class RegisterForm {
 
   register() {
     submit(this.registerForm, async () => {
-      this.registerParams.set(this.registerForm().value());
+      this.registerParams.set({ ...this.registerForm().value() });
     });
   }
 }

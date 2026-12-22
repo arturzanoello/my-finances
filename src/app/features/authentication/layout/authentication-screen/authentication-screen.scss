@@ -1,8 +1,3 @@
-// Full ledger (every entry + the lede) only where there is room for it: the split
-// layout, or a tall stacked screen such as a portrait tablet. Phones, upright or
-// sideways, get a compact sheet so the form is reached right away.
-$full-ledger: '(min-width: 960px), (min-width: 600px) and (min-height: 800px)';
-
 :host {
   display: block;
 }
@@ -13,7 +8,7 @@ $full-ledger: '(min-width: 960px), (min-width: 600px) and (min-height: 800px)';
   --pad-r: clamp(1.25rem, 4vw, 3rem);
 
   display: grid;
-  // Stacked: the form column takes the spare height, the sheet stays compact
+  // Stacked: the sheet is just the cover's title, so the form is reached right away
   grid-template-rows: auto 1fr;
   min-height: 100dvh;
 
@@ -29,9 +24,16 @@ $full-ledger: '(min-width: 960px), (min-width: 600px) and (min-height: 800px)';
   position: relative;
   display: flex;
   flex-direction: column;
-  padding: clamp(1.25rem, 4vw, 2.75rem) var(--pad-r) 0 var(--pad-l);
-  background: var(--paper);
-  border-bottom: 1px solid var(--rule-strong);
+  padding: clamp(1.25rem, 4vw, 2.75rem) var(--pad-r) clamp(1.5rem, 4vw, 2.25rem) var(--pad-l);
+  color: var(--paper);
+  background: var(--ink);
+
+  // The ledger's cover: same tokens, for lines and text on ink
+  --ink-soft: color-mix(in srgb, var(--paper) 78%, var(--ink));
+  --rule: color-mix(in srgb, var(--paper) 9%, var(--ink));
+  --rule-strong: color-mix(in srgb, var(--paper) 24%, var(--ink));
+  --green: var(--green-on-ink);
+  --red: var(--red-on-ink);
 
   // Double margin rule, as on a columnar pad
   &::before {
@@ -40,12 +42,11 @@ $full-ledger: '(min-width: 960px), (min-width: 600px) and (min-height: 800px)';
     inset-block: 0;
     left: var(--margin);
     width: 4px;
-    border-inline: 1px solid color-mix(in srgb, var(--red) 45%, var(--paper));
+    border-inline: 1px solid var(--rule-strong);
   }
 
   @media (min-width: 960px) {
-    border-bottom: 0;
-    border-right: 1px solid var(--rule-strong);
+    padding-bottom: 0;
   }
 }
 
@@ -86,20 +87,28 @@ $full-ledger: '(min-width: 960px), (min-width: 600px) and (min-height: 800px)';
   font-size: 1.0625rem;
   line-height: 1.55;
   color: var(--ink-soft);
+
+  // Not on phones, upright or sideways
+  @media (min-width: 960px), (min-width: 600px) and (min-height: 600px) {
+    display: block;
+  }
 }
 
 /* Ledger ------------------------------------------------------------------- */
 
 .ledger {
   container-type: inline-size;
-  display: flex;
+  display: none;
   flex: 1;
   flex-direction: column;
   margin-top: clamp(1rem, 4vh, 3.5rem);
+
+  @media (min-width: 960px) {
+    display: flex;
+  }
 }
 
 .ledger__month {
-  display: none;
   margin: 0 0 0.375rem;
   font-size: 1.25rem;
   font-stretch: 75%;
@@ -114,7 +123,7 @@ $full-ledger: '(min-width: 960px), (min-width: 600px) and (min-height: 800px)';
   --cols: var(--c-date) minmax(0, 1fr) var(--c-amt);
 
   flex: 1;
-  padding-bottom: 0.75rem;
+  padding-bottom: var(--row);
   // Bleed the ruling to both edges of the sheet; columns stay on the content box
   margin-inline: calc(-1 * var(--pad-l)) calc(-1 * var(--pad-r));
   padding-inline: var(--pad-l) var(--pad-r);
@@ -150,11 +159,6 @@ $full-ledger: '(min-width: 960px), (min-width: 600px) and (min-height: 800px)';
   > span:last-child {
     padding-right: 0;
   }
-
-  // Compact sheet: the closing balance only
-  &:not(.ledger__row--total) {
-    display: none;
-  }
 }
 
 .ledger__row--head {
@@ -181,6 +185,7 @@ $full-ledger: '(min-width: 960px), (min-width: 600px) and (min-height: 800px)';
   > .ledger__amt {
     position: relative;
     overflow: visible;
+    box-shadow: inset 0 1px 0 currentColor;
 
     &::after {
       content: '';
@@ -188,7 +193,7 @@ $full-ledger: '(min-width: 960px), (min-width: 600px) and (min-height: 800px)';
       inset-inline: 0;
       bottom: -4px;
       height: 5px;
-      border-block: 1px solid var(--ink);
+      border-block: 1px solid currentColor;
       transform-origin: right;
     }
   }
@@ -205,36 +210,20 @@ $full-ledger: '(min-width: 960px), (min-width: 600px) and (min-height: 800px)';
   }
 }
 
-@media #{$full-ledger} {
-  .sheet__lede,
-  .ledger__month {
-    display: block;
-  }
-
-  .ledger__body {
-    padding-bottom: var(--row);
-  }
-
-  .ledger__row:not(.ledger__row--total) {
-    display: grid;
-  }
-
-  .ledger__row--total > .ledger__amt {
-    box-shadow: inset 0 1px 0 var(--ink);
-  }
-}
-
 /* Form column ---------------------------------------------------------------- */
 
-// Stacked: the form lines up with the sheet's text edge. Split: centred in its column.
+// Stacked: the form lines up with the sheet's text edge. Split: hung from a fixed height,
+// so it doesn't move between the two forms or when an error shows up.
 .desk {
   display: grid;
   place-items: start;
-  padding: clamp(1.75rem, 6vw, 4rem) var(--pad-r) clamp(2.5rem, 8vw, 4rem) var(--pad-l);
+  align-content: start;
+  padding: clamp(1.5rem, 5vw, 3rem) var(--pad-r) clamp(2.5rem, 8vw, 4rem) var(--pad-l);
   background: var(--sheet);
 
   @media (min-width: 960px) {
-    place-items: center;
+    justify-items: center;
+    padding-top: clamp(3rem, 18vh, 12rem);
     padding-inline: clamp(2rem, 4vw, 3rem);
   }
 }

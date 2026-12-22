@@ -2,7 +2,7 @@
 @let email = registerForm.email();
 @let password = registerForm.password();
 
-<div class="auth-form">
+<form class="auth-form" novalidate (submit)="register(); $event.preventDefault()">
   <header class="auth-form__head">
     <h1 class="auth-form__title">Start tracking your money</h1>
     <p class="auth-form__lede">All it takes is your name, an email and a password.</p>
@@ -14,15 +14,15 @@
       [formField]="registerForm.name"
       class="form-field__input"
       id="register-name"
+      [attr.aria-invalid]="name.invalid() && name.touched()"
+      aria-describedby="register-name-error"
       type="text"
       autocomplete="name"
     />
-    @if(name.invalid() && name.touched()){
-      <p class="error">{{ name.errors()[0].message}}</p>
+    @if (name.invalid() && name.touched()) {
+      <p class="error" id="register-name-error">{{ name.errors()[0].message }}</p>
     }
   </div>
-
-
 
   <div class="form-field">
     <label class="form-field__label" for="register-email">Email</label>
@@ -30,16 +30,17 @@
       [formField]="registerForm.email"
       class="form-field__input"
       id="register-email"
+      [attr.aria-invalid]="email.invalid() && email.touched()"
+      aria-describedby="register-email-error"
       type="email"
       inputmode="email"
       autocomplete="email"
       placeholder="you@example.com"
     />
-    @if(email.invalid() && email.touched()){
-      <p class="error">{{ email.errors()[0].message}}</p>
+    @if (email.invalid() && email.touched()) {
+      <p class="error" id="register-email-error">{{ email.errors()[0].message }}</p>
     }
   </div>
-
 
   <div class="form-field">
     <label class="form-field__label" for="register-password">Password</label>
@@ -47,18 +48,25 @@
       [formField]="registerForm.password"
       class="form-field__input"
       id="register-password"
+      [attr.aria-invalid]="password.invalid() && password.touched()"
+      aria-describedby="register-password-error"
       type="password"
       autocomplete="new-password"
     />
-    @if(password.invalid() && password.touched()){
-      <p class="error">{{ password.errors()[0].message}}</p>
+    @if (password.invalid() && password.touched()) {
+      <p class="error" id="register-password-error">{{ password.errors()[0].message }}</p>
     }
   </div>
 
-  <button class="button button--large auth-form__submit" (click)="register()" [disabled]="registerResource.isLoading()">Create account</button>
-
-  @if(errorMessage()){
-    <p class="error">{{ errorMessage() }}</p>
+  @if (errorMessage()) {
+    <p class="error" role="alert">{{ errorMessage() }}</p>
   }
 
-</div>
+  <button
+    class="button button--large auth-form__submit"
+    type="submit"
+    [disabled]="registerResource.isLoading()"
+  >
+    Create account
+  </button>
+</form>

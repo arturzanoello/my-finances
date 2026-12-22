@@ -1,7 +1,7 @@
 @let email = authForm.email();
 @let password = authForm.password();
 
-<div class="auth-form">
+<form class="auth-form" novalidate (submit)="login(); $event.preventDefault()">
   <header class="auth-form__head">
     <h1 class="auth-form__title">Pick up where you left off</h1>
     <p class="auth-form__lede">Sign in with the email you registered.</p>
@@ -13,17 +13,17 @@
       [formField]="authForm.email"
       class="form-field__input"
       id="login-email"
+      [attr.aria-invalid]="email.invalid() && email.touched()"
+      aria-describedby="login-email-error"
       type="email"
       inputmode="email"
       autocomplete="email"
       placeholder="you@example.com"
     />
-    @if(email.invalid() && email.touched()){
-      <p class="error">{{ email.errors()[0].message }}</p>
+    @if (email.invalid() && email.touched()) {
+      <p class="error" id="login-email-error">{{ email.errors()[0].message }}</p>
     }
   </div>
-
-
 
   <div class="form-field">
     <label class="form-field__label" for="login-password">Password</label>
@@ -31,20 +31,25 @@
       [formField]="authForm.password"
       class="form-field__input"
       id="login-password"
+      [attr.aria-invalid]="password.invalid() && password.touched()"
+      aria-describedby="login-password-error"
       type="password"
       autocomplete="current-password"
     />
-    @if(password.invalid() && password.touched()){
-      <p class="error">{{ password.errors()[0].message }}</p>
+    @if (password.invalid() && password.touched()) {
+      <p class="error" id="login-password-error">{{ password.errors()[0].message }}</p>
     }
   </div>
 
-
-
-  <button class="button button--large auth-form__submit" (click)="login()" [disabled]="authResource.isLoading()">Sign in</button>
-
   @if (errorMessage()) {
-    <p class="error">{{ errorMessage() }}</p>
+    <p class="error" role="alert">{{ errorMessage() }}</p>
   }
 
-</div>
+  <button
+    class="button button--large auth-form__submit"
+    type="submit"
+    [disabled]="authResource.isLoading()"
+  >
+    Sign in
+  </button>
+</form>

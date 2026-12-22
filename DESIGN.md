@@ -110,6 +110,7 @@ Verde-escuro sobre papel claro, com verde e vermelho reservados ao significado f
 ### Neutral
 
 - **Ledger Paper** (`ledger-paper`): fundo da aplicação, do cabeçalho e dos modais.
+- O bloco sólido em tinta marca só o saldo, no dashboard, e a capa do login.
 - **Sheet** (`sheet`): campos, cards de receitas e despesas e coluna de login.
 - **Ink Soft** (`ink-soft`): texto secundário e ícones em repouso.
 - **Rule** (`rule`) e **Rule Strong** (`rule-strong`): linhas entre itens e linhas de cabeçalho. Só para linhas: não têm contraste para texto.
@@ -126,7 +127,7 @@ O fundo é quase neutro, com apenas um resíduo de verde. A cor da marca vem da 
 
 **The Meaning Rule.** Verde e vermelho só aparecem quando informam algo: tipo, variação, erro ou exclusão. O sinal (+ ou −) sempre acompanha a cor.
 
-**The Same Amount Rule.** Uma despesa é sempre em tinta, em todas as telas: gastar não é erro. Receita usa `income-green`. O vermelho fica para erros, exclusões, alertas e variações desfavoráveis; sobre fundo em tinta, use `--red-on-ink`.
+**The Same Amount Rule.** Uma despesa é sempre em tinta, em todas as telas: gastar não é erro. Receita usa `income-green`. O vermelho fica para erros, exclusões, alertas e variações desfavoráveis; sobre fundo em tinta, use `--red-on-ink` e `--green-on-ink`. A única exceção é o livro-caixa ilustrativo da capa do login, que mostra saídas em vermelho e entradas em verde.
 
 ## Typography
 
@@ -152,7 +153,7 @@ O fundo é quase neutro, com apenas um resíduo de verde. A cor da marca vem da 
 ## Layout
 
 - Cabeçalho e conteúdo compartilham a mesma margem lateral, `clamp(1rem, 4vw, 3rem)`.
-- Cabeçalho em duas linhas no celular e em uma a partir de 640px; login dividido em duas colunas a partir de 960px.
+- Cabeçalho em duas linhas no celular e em uma a partir de 640px; login dividido em duas colunas a partir de 960px. Abaixo disso, o painel do login mostra só marca e título.
 - Cards e grupos de categorias quebram sozinhos com `auto-fit`; a linha de transação se adapta ao próprio contêiner (34rem).
 - Alturas mínimas: 2.75rem para botões, 3rem para campos, 3.25 a 3.75rem para linhas de lista.
 
@@ -185,7 +186,7 @@ As peças compartilhadas ficam em `src/app/shared/styles/` e são carregadas uma
 
 | Arquivo | Peças |
 |---|---|
-| `_tokens.scss` | Paleta, `--ink-hover`, `--ink-tint`, `--red-on-ink`, `--radius` |
+| `_tokens.scss` | Paleta, `--ink-hover`, `--ink-tint`, `--green-on-ink`, `--red-on-ink`, `--radius` |
 | `_button.scss` | `.button` e variantes |
 | `_row-action.scss` | `.row-action`, `.row-action--danger` |
 | `_form-field.scss` | `.form-field` e partes, `.error` |
