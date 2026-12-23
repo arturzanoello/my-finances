@@ -64,4 +64,8 @@ export class CategoryService {
         ),
       );
   }
+
+  clear() {
+    this.categoriesList.set([]);
+  }
 }

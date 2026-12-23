@@ -4,11 +4,15 @@ import { IAuthSuccessResponse, IUser } from '../models/user';
 import { AuthTokenService } from './auth-token';
 import { tap } from 'rxjs';
 import { API_URL } from '../configs/config';
+import { TransactionService } from './transaction';
+import { CategoryService } from './category';
 
 @Service()
 export class AuthService {
   private readonly _httpClient = inject(HttpClient);
   private readonly _authToken = inject(AuthTokenService);
+  private readonly _transactionService = inject(TransactionService);
+  private readonly _categoryService = inject(CategoryService);
   private readonly _apiUrl = inject(API_URL);
 
   private readonly user = signal<IUser | undefined>(undefined);
@@ -49,5 +53,7 @@ export class AuthService {
   logout() {
     this.user.set(undefined);
     this._authToken.removeToken();
+    this._categoryService.clear();
+    this._transactionService.clear();
   }
 }

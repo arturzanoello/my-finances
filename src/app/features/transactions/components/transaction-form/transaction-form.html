@@ -28,7 +28,11 @@
       <div class="form-field">
         <span class="form-field__label" id="transaction-type-label">Type</span>
         <mat-form-field class="form-field__select" appearance="outline" subscriptSizing="dynamic">
-          <mat-select [formField]="transactionForm.type" aria-labelledby="transaction-type-label">
+          <mat-select
+            [formField]="transactionForm.type"
+            (selectionChange)="onTypeChange()"
+            aria-labelledby="transaction-type-label"
+          >
             <mat-option value="expense">Expense</mat-option>
             <mat-option value="income">Income</mat-option>
           </mat-select>
@@ -104,13 +108,18 @@
       }
     </div>
 
-    @if (saveError()) {
-      <p class="error" role="alert">{{ saveError() }}</p>
+    @if (loadError() ?? saveError(); as message) {
+      <p class="error" role="alert">{{ message }}</p>
     }
 
     <div class="dialog__actions">
       <button class="button button--quiet" type="button" (click)="close()">Cancel</button>
-      <button class="button" type="button" (click)="saveTransaction()" [disabled]="transactionForm().invalid() || loading()">
+      <button
+        class="button"
+        type="button"
+        (click)="saveTransaction()"
+        [disabled]="transactionForm().invalid() || loading() || !!loadError()"
+      >
         {{ isEditing() ? 'Save' : 'Create' }}
       </button>
     </div>

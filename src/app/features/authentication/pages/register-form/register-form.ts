@@ -29,7 +29,7 @@ export class RegisterForm {
     email(fieldPath.email, { message: 'Email is invalid.' });
 
     required(fieldPath.password, { message: 'Password is required. ' });
-    minLength(fieldPath.password, 8, { message: 'Password require at least 8 characters.' });
+    minLength(fieldPath.password, 6, { message: 'Password require at least 6 characters.' });
   });
 
   protected readonly loading = signal<boolean>(false);

@@ -46,15 +46,21 @@ export class CategoryForm {
     stream: ({ params }) => this._categoryService.getById(Number(params)),
   });
 
+  protected readonly loadError = computed(() => setErrorMessage(this.categoryResource.error()));
+
+  private readonly loadedCategory = computed(() =>
+    this.categoryResource.hasValue() ? this.categoryResource.value() : undefined,
+  );
+
   protected readonly icons = computed(() => {
-    const current = this.categoryResource.value()?.icon;
+    const current = this.loadedCategory()?.icon;
     return current && !CATEGORY_ICONS.includes(current)
       ? [current, ...CATEGORY_ICONS]
       : CATEGORY_ICONS;
   });
 
   protected readonly model = linkedSignal<INewCategory>(() => {
-    const c = this.categoryResource.value();
+    const c = this.loadedCategory();
     return c
       ? {
           name: c.name,

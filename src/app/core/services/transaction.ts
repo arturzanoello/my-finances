@@ -68,4 +68,8 @@ export class TransactionService {
 
     return { totalIncome, totalExpense, total };
   }
+
+  clear() {
+    this.transactionsList.set([]);
+  }
 }

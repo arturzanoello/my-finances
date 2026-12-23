@@ -1,7 +1,7 @@
 import { Component, inject, signal } from '@angular/core';
 import { AuthService } from '../../../../core/services/auth';
 import { email, form, FormField, minLength, required, submit } from '@angular/forms/signals';
-import { Router } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { setErrorMessage } from '../../../../shared/utils/set-error-message';
 import { ILoginForm } from '../../models/login';
 import { HttpErrorResponse } from '@angular/common/http';
@@ -15,6 +15,7 @@ import { HttpErrorResponse } from '@angular/common/http';
 export class LoginForm {
   private readonly _authService = inject(AuthService);
   private readonly _router = inject(Router);
+  private readonly _route = inject(ActivatedRoute);
 
   loginModel = signal<ILoginForm>({
     email: '',
@@ -51,7 +52,10 @@ export class LoginForm {
     this.errorMessage.set(null);
 
     request.subscribe({
-      next: () => this._router.navigate(['/']),
+      next: () => {
+        const returnUrl = this._route.snapshot.queryParamMap.get('returnUrl') ?? '/';
+        this._router.navigateByUrl(returnUrl);
+      },
       error: (error: HttpErrorResponse) => {
         this.errorMessage.set(setErrorMessage(error));
         this.loading.set(false);

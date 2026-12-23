@@ -62,8 +62,8 @@
       </div>
     </div>
 
-    @if (saveError()) {
-      <p class="error" role="alert">{{ saveError() }}</p>
+    @if (loadError() ?? saveError(); as message) {
+      <p class="error" role="alert">{{ message }}</p>
     }
 
     <div class="dialog__actions">
@@ -72,7 +72,9 @@
         class="button"
         type="button"
         (click)="saveCategory()"
-        [disabled]="categoryForm().invalid() || loading() || categoryResource.isLoading()"
+        [disabled]="
+          categoryForm().invalid() || loading() || categoryResource.isLoading() || !!loadError()
+        "
       >
         {{ isEditing() ? 'Save' : 'Create' }}
       </button>

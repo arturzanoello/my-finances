@@ -64,8 +64,10 @@ export class TransactionForm {
     stream: ({ params }) => this._transactionService.getById(Number(params)),
   });
 
+  protected readonly loadError = computed(() => setErrorMessage(this.transactionResource.error()));
+
   transactionModel = linkedSignal<INewTransaction>(() => {
-    const t = this.transactionResource.value();
+    const t = this.transactionResource.hasValue() ? this.transactionResource.value() : undefined;
     return t
       ? {
           description: t.description,
@@ -123,6 +125,10 @@ export class TransactionForm {
       closed.unsubscribe();
       dialogRef.close();
     });
+  }
+
+  onTypeChange() {
+    this.transactionForm.categoryId().value.set(0);
   }
 
   saveTransaction() {
