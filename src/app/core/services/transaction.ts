@@ -6,7 +6,7 @@ import { Observable, tap } from 'rxjs';
 
 @Service()
 export class TransactionService {
-  private readonly apiUrl = inject(API_URL);
+  private readonly _apiUrl = inject(API_URL);
 
   private readonly _httpClient = inject(HttpClient);
 
@@ -16,13 +16,13 @@ export class TransactionService {
 
   load(): Observable<ITransaction[]> {
     return this._httpClient
-      .get<ITransaction[]>(`${this.apiUrl}/transactions`)
+      .get<ITransaction[]>(`${this._apiUrl}/transactions`)
       .pipe(tap((transactions) => this.transactionsList.set(transactions)));
   }
 
   create(transaction: INewTransaction): Observable<ITransaction> {
     return this._httpClient
-      .post<ITransaction>(`${this.apiUrl}/transactions`, transaction)
+      .post<ITransaction>(`${this._apiUrl}/transactions`, transaction)
       .pipe(
         tap((created) =>
           this.transactionsList.update((transactions) => [...transactions, created]),
@@ -32,7 +32,7 @@ export class TransactionService {
 
   update(id: number, transaction: INewTransaction): Observable<ITransaction> {
     return this._httpClient
-      .put<ITransaction>(`${this.apiUrl}/transactions/${id}`, transaction)
+      .put<ITransaction>(`${this._apiUrl}/transactions/${id}`, transaction)
       .pipe(
         tap((updated) =>
           this.transactionsList.update((transactions) =>
@@ -44,7 +44,7 @@ export class TransactionService {
 
   delete(id: number): Observable<void> {
     return this._httpClient
-      .delete<void>(`${this.apiUrl}/transactions/${id}`, {
+      .delete<void>(`${this._apiUrl}/transactions/${id}`, {
         timeout: 10000,
       })
       .pipe(
@@ -55,7 +55,7 @@ export class TransactionService {
   }
 
   getById(id: number): Observable<ITransaction> {
-    return this._httpClient.get<ITransaction>(`${this.apiUrl}/transactions/${id}`);
+    return this._httpClient.get<ITransaction>(`${this._apiUrl}/transactions/${id}`);
   }
 
   calculateSummary(transactions: ITransaction[]) {

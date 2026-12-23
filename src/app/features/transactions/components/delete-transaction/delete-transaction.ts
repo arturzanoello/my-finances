@@ -16,13 +16,13 @@ export class DeleteTransaction {
   private readonly _dialogRef = inject<DialogRef<void>>(DialogRef);
   private readonly _transactionService = inject(TransactionService);
 
-  protected readonly transaction = inject<ITransaction>(DIALOG_DATA);
+  protected readonly _transaction = inject<ITransaction>(DIALOG_DATA);
 
   protected readonly loading = signal<boolean>(false);
   protected readonly saveError = signal<string | null>(null);
 
   deleteTransaction() {
-    const request = this._transactionService.delete(this.transaction.id);
+    const request = this._transactionService.delete(this._transaction.id);
 
     this.loading.set(true);
     this.saveError.set(null);

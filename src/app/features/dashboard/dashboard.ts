@@ -57,14 +57,14 @@ export class Dashboard {
     setErrorMessage(this.transactionsResource.error() ?? this.categoriesResource.error()),
   );
 
-  private readonly _firstName = computed(
+  private readonly firstName = computed(
     () => this._authService.userInfo()?.name.trim().split(/\s+/)[0] ?? '',
   );
 
-  private readonly _timeOfDay = greetingFor(new Date().getHours());
+  private readonly timeOfDay = greetingFor(new Date().getHours());
 
   protected readonly greeting = computed(() =>
-    this._firstName() ? `${this._timeOfDay}, ${this._firstName()}` : this._timeOfDay,
+    this.firstName() ? `${this.timeOfDay}, ${this.firstName()}` : this.timeOfDay,
   );
 
   protected readonly currentMonth = toIsoMonth(new Date());
@@ -85,13 +85,13 @@ export class Dashboard {
     this._transactionService.calculateSummary(this.monthTransactions()),
   );
 
-  private readonly _previousSummary = computed(() =>
+  private readonly previousSummary = computed(() =>
     this._transactionService.calculateSummary(this.transactionsOf(this.previousMonth())),
   );
 
   /** % change in expenses against last month; null when last month had none to compare with */
   protected readonly expenseChange = computed(() => {
-    const previous = this._previousSummary().totalExpense;
+    const previous = this.previousSummary().totalExpense;
     if (previous === 0) return null;
 
     return ((this.summary().totalExpense - previous) / previous) * 100;

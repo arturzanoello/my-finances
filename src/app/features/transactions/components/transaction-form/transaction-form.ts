@@ -48,7 +48,7 @@ export class TransactionForm {
   private readonly _dialog = inject(Dialog);
   private readonly _destroyRef = inject(DestroyRef);
 
-  private readonly _dialogTemplate = viewChild.required<TemplateRef<unknown>>('dialog');
+  private readonly dialogTemplate = viewChild.required<TemplateRef<unknown>>('dialog');
 
   readonly id = input<string>();
 
@@ -112,7 +112,7 @@ export class TransactionForm {
   }
 
   private openDialog() {
-    const dialogRef = this._dialog.open(this._dialogTemplate(), {
+    const dialogRef = this._dialog.open(this.dialogTemplate(), {
       ariaLabelledBy: 'transaction-form-title',
     });
 

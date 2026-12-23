@@ -19,7 +19,7 @@ import { MonthYearPipe } from '../../shared/pipes/month-year';
 export class Transactions {
   private readonly _dialog = inject(Dialog);
 
-  protected readonly transactionService = inject(TransactionService);
+  protected readonly _transactionService = inject(TransactionService);
   private readonly _categoryService = inject(CategoryService);
 
   categoriesResource = rxResource({
@@ -27,14 +27,14 @@ export class Transactions {
   });
 
   transactionsResource = rxResource({
-    stream: () => this.transactionService.load(),
+    stream: () => this._transactionService.load(),
   });
 
   transactionsError = computed(() => setErrorMessage(this.transactionsResource.error()));
 
   // Newest first, split by month. Same day: the one created last comes first.
   protected readonly months = computed(() => {
-    const sorted = [...this.transactionService.transactions()].sort(
+    const sorted = [...this._transactionService.transactions()].sort(
       (a, b) => b.date.localeCompare(a.date) || b.id - a.id,
     );
 

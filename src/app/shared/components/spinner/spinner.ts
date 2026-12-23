@@ -9,5 +9,5 @@ import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
   templateUrl: './spinner.html',
 })
 export class Spinner {
-  protected readonly loadingService = inject(LoadingService);
+  protected readonly _loadingService = inject(LoadingService);
 }

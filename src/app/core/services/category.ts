@@ -6,7 +6,7 @@ import { Observable, tap } from 'rxjs';
 
 @Service()
 export class CategoryService {
-  private readonly apiUrl = inject(API_URL);
+  private readonly _apiUrl = inject(API_URL);
 
   private readonly _httpClient = inject(HttpClient);
 
@@ -24,7 +24,7 @@ export class CategoryService {
 
   load(): Observable<ICategory[]> {
     return this._httpClient
-      .get<ICategory[]>(`${this.apiUrl}/categories`, {
+      .get<ICategory[]>(`${this._apiUrl}/categories`, {
         params: { _sort: 'name' },
         timeout: 10000,
       })
@@ -32,18 +32,18 @@ export class CategoryService {
   }
 
   getById(id: number): Observable<ICategory> {
-    return this._httpClient.get<ICategory>(`${this.apiUrl}/categories/${id}`);
+    return this._httpClient.get<ICategory>(`${this._apiUrl}/categories/${id}`);
   }
 
   create(newCategory: INewCategory): Observable<ICategory> {
     return this._httpClient
-      .post<ICategory>(`${this.apiUrl}/categories`, newCategory)
+      .post<ICategory>(`${this._apiUrl}/categories`, newCategory)
       .pipe(tap((created) => this.categoriesList.update((categories) => [...categories, created])));
   }
 
   update(id: number, category: INewCategory): Observable<ICategory> {
     return this._httpClient
-      .put<ICategory>(`${this.apiUrl}/categories/${id}`, category)
+      .put<ICategory>(`${this._apiUrl}/categories/${id}`, category)
       .pipe(
         tap((updated) =>
           this.categoriesList.update((categories) =>
@@ -55,7 +55,7 @@ export class CategoryService {
 
   delete(id: number): Observable<void> {
     return this._httpClient
-      .delete<void>(`${this.apiUrl}/categories/${id}`, {
+      .delete<void>(`${this._apiUrl}/categories/${id}`, {
         timeout: 10000,
       })
       .pipe(

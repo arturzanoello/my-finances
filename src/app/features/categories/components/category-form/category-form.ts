@@ -33,7 +33,7 @@ export class CategoryForm {
   private readonly _categoryService = inject(CategoryService);
   private readonly _router = inject(Router);
 
-  private readonly _dialogTemplate = viewChild.required<TemplateRef<unknown>>('dialog');
+  private readonly dialogTemplate = viewChild.required<TemplateRef<unknown>>('dialog');
 
   readonly id = input<string>();
 
@@ -83,7 +83,7 @@ export class CategoryForm {
   }
 
   private openDialog() {
-    const dialogRef = this._dialog.open(this._dialogTemplate(), {
+    const dialogRef = this._dialog.open(this.dialogTemplate(), {
       ariaLabelledBy: 'category-form-title',
     });
 

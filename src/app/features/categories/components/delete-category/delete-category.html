@@ -1,3 +1,5 @@
+@let c = _category;
+
 <div
   class="dialog"
   role="alertdialog"
@@ -8,9 +10,9 @@
 
   <p class="delete__text" id="delete-text">
     <span class="delete__category">
-      <span aria-hidden="true">{{ category.icon }}</span> {{ category.name }}
+      <span aria-hidden="true">{{ c.icon }}</span> {{ c.name }}
     </span>
-    will be removed from your {{ category.type === 'income' ? 'income' : 'expense' }} categories.
+    will be removed from your {{ c.type === 'income' ? 'income' : 'expense' }} categories.
     This can't be undone.
   </p>
 

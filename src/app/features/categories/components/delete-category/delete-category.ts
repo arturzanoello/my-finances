@@ -13,26 +13,26 @@ import { setErrorMessage } from '../../../../shared/utils/set-error-message';
   templateUrl: './delete-category.html',
 })
 export class DeleteCategory {
-  private readonly dialogRef = inject<DialogRef<void>>(DialogRef);
+  private readonly _dialogRef = inject<DialogRef<void>>(DialogRef);
   private readonly _categoryService = inject(CategoryService);
 
-  protected readonly category = inject<ICategory>(DIALOG_DATA);
+  protected readonly _category = inject<ICategory>(DIALOG_DATA);
 
   deleteCategoryParams = signal<number | undefined>(undefined);
 
   deleteCategoryResource = rxResource({
     params: () => this.deleteCategoryParams(),
     stream: ({ params }) =>
-      this._categoryService.delete(params).pipe(tap(() => this.dialogRef.close())),
+      this._categoryService.delete(params).pipe(tap(() => this._dialogRef.close())),
   });
 
   deleteErrorMessage = computed(() => setErrorMessage(this.deleteCategoryResource.error()));
 
   deleteCategory() {
-    this.deleteCategoryParams.set(this.category.id);
+    this.deleteCategoryParams.set(this._category.id);
   }
 
   cancel() {
-    this.dialogRef.close();
+    this._dialogRef.close();
   }
 }
