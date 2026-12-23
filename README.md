@@ -1,59 +1,89 @@
-# MyFinances
+# My Finances
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 22.3.0.
+Aplicação web de controle financeiro pessoal: registre receitas e despesas, organize por categoria e acompanhe o resumo de cada mês.
 
-## Development server
+Projeto de estudo de Angular, com uma API própria em Express e SQLite. A interface é em inglês.
 
-To start a local development server, run:
+## Funcionalidades
 
-```bash
-ng serve
+- **Dashboard:** saldo, receitas e despesas do mês escolhido, comparação das despesas com o mês anterior, percentual da receita poupado e últimas transações.
+- **Transações:** criar, editar e excluir, com a lista agrupada por mês.
+- **Categorias:** criar, editar e excluir, com nome, tipo, cor e ícone. Uma categoria em uso não pode ser excluída.
+- **Conta:** cadastro e login com JWT. Cada usuário só acessa os próprios dados.
+
+## Tecnologias
+
+| Parte    | Tecnologias                                                                 |
+| -------- | --------------------------------------------------------------------------- |
+| Frontend | Angular 22, TypeScript, Signals, Signal Forms, RxJS, Angular Material, SCSS |
+| Backend  | Node.js, Express 5, SQLite (`node:sqlite`), Zod, JWT, bcrypt                |
+| Testes   | Vitest                                                                      |
+
+## Como rodar
+
+Pré-requisito: Node.js 24.15 ou superior da linha 24, ou 26+.
+
+1. Clone o projeto e instale as dependências do app e da API:
+
+   ```bash
+   git clone https://github.com/arturzanoello/my-finances.git
+   cd my-finances
+   npm install
+   npm --prefix server install
+   ```
+
+2. Crie o arquivo de configuração da API:
+
+   ```bash
+   cp server/.env.example server/.env
+   ```
+
+   Em `server/.env`, troque o `JWT_SECRET` por um valor gerado com `openssl rand -hex 32` e mude `AUTH_REQUIRED` para `true`.
+
+3. Inicie a API e o app juntos:
+
+   ```bash
+   npm run dev:server
+   ```
+
+4. Abra `http://localhost:4200` e entre com a conta de demonstração:
+
+   - **Email:** `demo@finance.com`
+   - **Senha:** `123456`
+
+O banco é criado na primeira execução, com transações de setembro a novembro de 2026. O dashboard abre no mês atual, então volte até esses meses para ver os dados.
+
+## Scripts
+
+| Comando                            | O que faz                                            |
+| ---------------------------------- | ---------------------------------------------------- |
+| `npm run dev:server`               | Inicia a API (porta 3000) e o app (porta 4200)       |
+| `npm start`                        | Inicia só o app                                      |
+| `npm run server`                   | Inicia só a API                                      |
+| `npm test`                         | Roda os testes                                       |
+| `npm run build`                    | Gera o build de produção em `dist/`                  |
+| `npm --prefix server run db:reset` | Apaga **todos** os dados e recria os de demonstração |
+
+## Estrutura
+
+```
+my-finances/
+├─ src/app/
+│  ├─ core/        → layout, rotas, guards, interceptors, services e models
+│  ├─ features/    → authentication, dashboard, categories, transactions e not-found
+│  └─ shared/      → componentes, diretivas, pipes, estilos e funções reutilizáveis
+└─ server/         → API REST
 ```
 
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
+## Destaques técnicos
 
-## Code scaffolding
+- **Estado com signals:** os services guardam as listas, e os totais do dashboard são `computed`. Trocar de mês não faz nova requisição.
+- **Rotas com lazy loading:** cada tela é carregada só quando é aberta.
+- **Formulários com URL própria:** `/transactions/new` e `/transactions/:id` abrem o diálogo sobre a lista. Categorias funcionam do mesmo jeito.
+- **Sessão:** guards protegem as rotas e interceptors enviam o token. Se a sessão expira, a pessoa volta para a página em que estava depois do login.
+- **Validação nos dois lados:** o formulário orienta quem usa, e a API valida tudo de novo.
+- **Valores em centavos no banco:** evita erros de arredondamento com números decimais.
 
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
+## API
 
-```bash
-ng generate component component-name
-```
-
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
-
-```bash
-ng generate --help
-```
-
-## Building
-
-To build the project run:
-
-```bash
-ng build
-```
-
-This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
-
-## Running unit tests
-
-To execute unit tests with the [Vitest](https://vitest.dev/) test runner, use the following command:
-
-```bash
-ng test
-```
-
-## Running end-to-end tests
-
-For end-to-end (e2e) testing, run:
-
-```bash
-ng e2e
-```
-
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
-
-## Additional Resources
-
-For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+Endpoints, regras de validação e formato dos erros estão no [README da API](server/README.md).
