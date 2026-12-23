@@ -1,7 +1,7 @@
-@let email = authForm.email();
-@let password = authForm.password();
+@let email = loginForm.email();
+@let password = loginForm.password();
 
-<form class="auth-form" novalidate (submit)="login(); $event.preventDefault()">
+<form class="auth-form" novalidate (submit)="onSubmit(); $event.preventDefault()">
   <header class="auth-form__head">
     <h1 class="auth-form__title">Pick up where you left off</h1>
     <p class="auth-form__lede">Sign in with the email you registered.</p>
@@ -10,7 +10,7 @@
   <div class="form-field">
     <label class="form-field__label" for="login-email">Email</label>
     <input
-      [formField]="authForm.email"
+      [formField]="loginForm.email"
       class="form-field__input"
       id="login-email"
       [attr.aria-invalid]="email.invalid() && email.touched()"
@@ -28,7 +28,7 @@
   <div class="form-field">
     <label class="form-field__label" for="login-password">Password</label>
     <input
-      [formField]="authForm.password"
+      [formField]="loginForm.password"
       class="form-field__input"
       id="login-password"
       [attr.aria-invalid]="password.invalid() && password.touched()"
@@ -48,7 +48,7 @@
   <button
     class="button button--large auth-form__submit"
     type="submit"
-    [disabled]="authResource.isLoading()"
+    [disabled]="loading()"
   >
     Sign in
   </button>

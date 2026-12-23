@@ -2,7 +2,7 @@
 @let email = registerForm.email();
 @let password = registerForm.password();
 
-<form class="auth-form" novalidate (submit)="register(); $event.preventDefault()">
+<form class="auth-form" novalidate (submit)="onSubmit(); $event.preventDefault()">
   <header class="auth-form__head">
     <h1 class="auth-form__title">Start tracking your money</h1>
     <p class="auth-form__lede">All it takes is your name, an email and a password.</p>
@@ -65,7 +65,7 @@
   <button
     class="button button--large auth-form__submit"
     type="submit"
-    [disabled]="registerResource.isLoading()"
+    [disabled]="loading()"
   >
     Create account
   </button>

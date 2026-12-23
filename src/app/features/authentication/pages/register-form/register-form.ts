@@ -1,11 +1,10 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
 import { AuthService } from '../../../../core/services/auth';
 import { email, form, minLength, required, FormField, submit } from '@angular/forms/signals';
-import { rxResource } from '@angular/core/rxjs-interop';
-import { tap } from 'rxjs';
 import { Router } from '@angular/router';
 import { setErrorMessage } from '../../../../shared/utils/set-error-message';
 import { IRegisterForm } from '../../models/register';
+import { HttpErrorResponse } from '@angular/common/http';
 
 @Component({
   imports: [FormField],
@@ -33,21 +32,40 @@ export class RegisterForm {
     minLength(fieldPath.password, 8, { message: 'Password require at least 8 characters.' });
   });
 
-  registerParams = signal<IRegisterForm | undefined>(undefined);
+  protected readonly loading = signal<boolean>(false);
+  protected readonly errorMessage = signal<string | null>(null);
 
-  registerResource = rxResource({
-    params: () => this.registerParams(),
-    stream: ({ params }) =>
-      this._authService
-        .register(params.name, params.email, params.password)
-        .pipe(tap(() => this._router.navigate(['/']))),
-  });
+  // registerParams = signal<IRegisterForm | undefined>(undefined);
 
-  errorMessage = computed(() => setErrorMessage(this.registerResource.error()));
+  // registerResource = rxResource({
+  //   params: () => this.registerParams(),
+  //   stream: ({ params }) =>
+  //     this._authService
+  //       .register(params.name, params.email, params.password)
+  //       .pipe(tap(() => this._router.navigate(['/']))),
+  // });
+
+  // errorMessage = computed(() => setErrorMessage(this.registerResource.error()));
 
   register() {
+    const value = this.registerForm().value();
+    const request = this._authService.register(value.name, value.email, value.password);
+
+    this.loading.set(true);
+    this.errorMessage.set(null);
+
+    request.subscribe({
+      next: () => this._router.navigate(['/']),
+      error: (error: HttpErrorResponse) => {
+        this.errorMessage.set(setErrorMessage(error));
+        this.loading.set(false);
+      },
+    });
+  }
+
+  onSubmit() {
     submit(this.registerForm, async () => {
-      this.registerParams.set({ ...this.registerForm().value() });
+      this.register();
     });
   }
 }
