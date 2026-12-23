@@ -1,16 +1,7 @@
-@use '../../shared/styles/create-button';
-
 // Two ledgers, one per type. Side by side when both fit at a readable width,
 // stacked on narrower screens, without breakpoints.
 :host {
   display: block;
-}
-
-// Page actions sit on the right, above the ledgers
-.toolbar {
-  display: flex;
-  justify-content: flex-end;
-  margin-bottom: clamp(1.5rem, 4vw, 2.25rem);
 }
 
 .books {
@@ -18,39 +9,9 @@
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr));
   gap: clamp(2.25rem, 6vw, 3.5rem) clamp(1.5rem, 5vw, 4rem);
   align-items: start;
+  margin-top: clamp(2rem, 4vw, 2.5rem);
 }
 
 .book__title {
-  margin: 0 0 0.625rem;
-  font-size: clamp(1.75rem, 1.45rem + 1vw, 2.375rem);
-  font-weight: 800;
-  font-stretch: 68%;
-  line-height: 1;
-  color: var(--ink);
-}
-
-// Heading rule is the strong one, rows get the light one, as on ledger paper
-.book__list {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  border-top: 1px solid var(--rule-strong);
-}
-
-.book__row {
-  border-bottom: 1px solid var(--rule);
-}
-
-.book__empty {
-  padding-block: 0.875rem;
-  border-bottom: 1px solid var(--rule);
-}
-
-.categories-status {
-  margin: 0;
-  color: var(--ink-soft);
-
-  &--error {
-    color: var(--red);
-  }
+  margin-bottom: 0.625rem;
 }

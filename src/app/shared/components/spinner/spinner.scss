@@ -4,8 +4,8 @@
   z-index: 1100; // acima do overlay do CDK (1000), para cobrir os dialogs também
   display: grid;
   place-items: center;
-  background: rgb(230 238 220 / 0.6); // --paper com transparência
-  --mat-progress-spinner-active-indicator-color: #163829; // --ink
+  background: color-mix(in srgb, var(--paper) 60%, transparent);
+  --mat-progress-spinner-active-indicator-color: var(--ink);
 
   // Só aparece se a requisição passar de 200ms: as rápidas não piscam na tela
   opacity: 0;

@@ -1,0 +1,75 @@
+// <button class="button">  Variants: --quiet, --danger. Modifier: --large
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+  padding: 0 1.25rem;
+  font: inherit;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: var(--paper);
+  text-decoration: none;
+  background: var(--ink);
+  border: 0;
+  border-radius: var(--radius);
+  cursor: pointer;
+  transition:
+    background-color 150ms ease,
+    transform 150ms ease;
+
+  svg {
+    margin-left: -0.25rem;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.25;
+    stroke-linecap: round;
+  }
+
+  &:hover:not(:disabled) {
+    background: var(--ink-hover);
+  }
+
+  &:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
+}
+
+.button--quiet {
+  color: var(--ink);
+  background: transparent;
+
+  &:hover:not(:disabled) {
+    background: var(--ink-tint);
+  }
+}
+
+.button--danger {
+  color: var(--sheet);
+  background: var(--red);
+
+  &:hover:not(:disabled) {
+    background: color-mix(in srgb, var(--red) 85%, black);
+  }
+
+  &:focus-visible {
+    outline-color: var(--red);
+  }
+}
+
+.button--large {
+  min-height: 3.25rem;
+  font-size: 1rem;
+
+  &:active:not(:disabled) {
+    transform: translateY(1px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .button {
+    transition: none;
+  }
+}

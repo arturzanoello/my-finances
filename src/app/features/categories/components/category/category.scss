@@ -1,10 +1,5 @@
-@use '../../../../shared/styles/row-action';
-
-// One line of the ledger: icon | name | actions, split by the same column rule as the
-// sheet on the sign-in screen. The type is the block the row sits in.
-// The category's own color is the stroke of a highlighter across the name,
-// the way people mark statement lines by category.
-// Palette tokens (--ink, --rule…) come from the shell.
+// One line of the ledger: icon | color and name | actions, on the same columns as the
+// dashboard's latest transactions. The type is the block the row sits in.
 :host {
   display: block;
 }
@@ -13,49 +8,23 @@
   --category-color: var(--ink-soft);
 
   display: grid;
-  grid-template-columns: 3rem minmax(0, 1fr) auto;
+  grid-template-columns: 2rem minmax(0, 1fr) auto;
   align-items: center;
+  column-gap: 0.75rem;
   min-height: 3.25rem;
   color: var(--ink);
 }
 
-.category__icon {
-  align-self: stretch;
-  display: grid;
-  place-items: center;
-  font-size: 1.375rem;
-  line-height: 1;
-  border-right: 1px solid var(--rule);
-}
-
 .category__name {
-  padding: 0.625rem 0.875rem;
-  font-size: 1.0625rem;
-  font-weight: 600;
-  font-stretch: 87.5%;
-  line-height: 1.3;
-  overflow-wrap: anywhere;
+  display: flex;
+  align-items: baseline;
+  gap: 0.25rem;
+  padding-block: 0.625rem;
 }
 
-// Inline, so a long name that wraps gets the stroke on every line
-.category__marker {
-  padding-inline: 0.2em;
-  margin-inline: -0.2em;
-  border-radius: 0.2em 0.35em 0.25em 0.4em;
-  background: linear-gradient(
-    to bottom,
-    transparent 38%,
-    color-mix(in srgb, var(--category-color) 40%, transparent) 38% 92%,
-    transparent 92%
-  );
-  box-decoration-break: clone;
-  -webkit-box-decoration-break: clone;
-}
-
-/* Row actions -------------------------------------------------------------- */
-
+// Pull the hit area out so the last glyph lines up with the end of the rule
 .category__actions {
   display: flex;
   gap: 0.125rem;
-  padding-right: 0.25rem;
+  margin-right: -0.6875rem;
 }

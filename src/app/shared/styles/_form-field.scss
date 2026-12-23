@@ -1,7 +1,6 @@
 @use '@angular/material' as mat;
 
-// Labelled fields for the dialogs. Tokens (--ink, --sheet, --field-line…)
-// come from the dialog partial.
+// Labelled fields, for the dialogs and the authentication forms
 
 .form-field {
   display: grid;
@@ -27,13 +26,13 @@
   color: var(--ink);
   background: var(--sheet);
   border: 1px solid var(--field-line);
-  border-radius: 4px;
+  border-radius: var(--radius);
   transition:
     border-color 150ms ease,
     box-shadow 150ms ease;
 
   &::placeholder {
-    color: color-mix(in srgb, var(--ink-soft) 70%, white);
+    color: color-mix(in srgb, var(--ink-soft) 85%, white);
   }
 
   &:hover {
@@ -45,6 +44,27 @@
     border-color: var(--ink);
     box-shadow: 0 0 0 3px color-mix(in srgb, var(--ink) 18%, transparent);
   }
+
+  // Autofilled fields pick up the ledger paper instead of the browser's yellow/blue
+  &:-webkit-autofill {
+    -webkit-text-fill-color: var(--ink);
+    box-shadow: inset 0 0 0 3rem var(--paper);
+  }
+
+  &[aria-invalid='true'] {
+    border-color: var(--red);
+
+    &:focus {
+      box-shadow: 0 0 0 3px color-mix(in srgb, var(--red) 18%, transparent);
+    }
+  }
+}
+
+.error {
+  margin: 0;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--red);
 }
 
 // Numbers are typed, not nudged: no spin buttons
@@ -84,13 +104,13 @@
 .form-field__select {
   width: 100%;
   background: var(--sheet);
-  border-radius: 4px;
+  border-radius: var(--radius);
 
   @include mat.form-field-overrides(
     (
       container-height: 3rem,
       container-vertical-padding: 0.75rem,
-      outlined-container-shape: 4px,
+      outlined-container-shape: var(--radius),
       outlined-outline-color: var(--field-line),
       outlined-hover-outline-color: var(--ink-soft),
       outlined-focus-outline-color: var(--ink),
@@ -103,9 +123,37 @@
       trigger-text-size: 1rem,
       trigger-text-tracking: normal,
       enabled-trigger-text-color: var(--ink),
-      placeholder-text-color: color-mix(in srgb, var(--ink-soft) 70%, white),
+      placeholder-text-color: color-mix(in srgb, var(--ink-soft) 85%, white),
       enabled-arrow-color: var(--ink-soft),
       focused-arrow-color: var(--ink),
+    )
+  );
+}
+
+// The list opens in the overlay, outside the field, so its tokens go on the root
+:root {
+  @include mat.select-overrides(
+    (
+      panel-background-color: var(--sheet),
+    )
+  );
+
+  @include mat.option-overrides(
+    (
+      label-text-font: 'Archivo',
+      label-text-size: 1rem,
+      label-text-tracking: normal,
+      label-text-color: var(--ink),
+      hover-state-layer-color: var(--ink-tint),
+      focus-state-layer-color: var(--ink-tint),
+      selected-state-layer-color: var(--ink-tint),
+      selected-state-label-text-color: var(--ink),
+    )
+  );
+
+  @include mat.pseudo-checkbox-overrides(
+    (
+      minimal-selected-checkmark-color: var(--ink),
     )
   );
 }

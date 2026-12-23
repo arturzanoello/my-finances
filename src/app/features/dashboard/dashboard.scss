@@ -1,5 +1,5 @@
-// Greeting and month on top, the three sheets in a row, then the last entries
-// ruled like the transactions ledger. Palette tokens come from the shell.
+// Greeting and month on top, the balance beside income and expenses, then the last entries
+// ruled like the transactions ledger.
 :host {
   display: block;
 }
@@ -13,15 +13,6 @@
   margin-bottom: clamp(1.5rem, 4vw, 2.25rem);
 }
 
-.dashboard__title {
-  margin: 0;
-  font-size: clamp(1.75rem, 1.45rem + 1vw, 2.375rem);
-  font-weight: 800;
-  font-stretch: 68%;
-  line-height: 1;
-  color: var(--ink);
-}
-
 .dashboard__lede {
   margin: 0.5rem 0 0;
   color: var(--ink-soft);
@@ -33,10 +24,9 @@
   display: flex;
   align-items: stretch;
   min-height: 2.75rem;
-  background: #ffffff;
+  background: var(--sheet);
   border: 1px solid var(--rule-strong);
-  border-radius: 4px;
-  box-shadow: 2px 2px 0 var(--rule-strong);
+  border-radius: var(--radius);
 }
 
 .month-picker__step {
@@ -54,7 +44,7 @@
   transition: background-color 150ms ease;
 
   &:hover:not(:disabled) {
-    background: color-mix(in srgb, var(--ink) 8%, transparent);
+    background: var(--ink-tint);
   }
 
   &:disabled {
@@ -89,9 +79,23 @@
 
 .stats {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
-  gap: 1.25rem;
+  grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr));
+  gap: 0.75rem;
   margin-bottom: clamp(2.25rem, 6vw, 3.5rem);
+
+  @media (min-width: 48rem) {
+    grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr);
+    gap: 1rem;
+  }
+}
+
+.stat-card--balance {
+  grid-column: 1 / -1;
+
+  @media (min-width: 48rem) {
+    grid-column: 1;
+    grid-row: span 2;
+  }
 }
 
 .trend {
@@ -108,15 +112,6 @@
   margin-bottom: 0.625rem;
 }
 
-.latest__title {
-  margin: 0;
-  font-size: clamp(1.5rem, 1.3rem + 0.75vw, 1.875rem);
-  font-weight: 800;
-  font-stretch: 68%;
-  line-height: 1;
-  color: var(--ink);
-}
-
 .latest__all {
   font-size: 0.9375rem;
   font-weight: 600;
@@ -128,78 +123,16 @@
   }
 }
 
-// Heading rule is the strong one, rows get the light one, as on ledger paper
-.latest__list {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  border-top: 1px solid var(--rule-strong);
-}
-
 .latest__row {
   --category-color: var(--ink-soft);
 
   display: grid;
-  grid-template-columns: 2.5rem minmax(0, 1fr) auto;
+  grid-template-columns: 2rem minmax(0, 1fr) auto;
   align-items: center;
-  gap: 0.875rem;
+  gap: 0.75rem;
   min-height: 3.75rem;
-  padding: 0.5rem 0.25rem 0.5rem 0;
+  padding-block: 0.5rem;
   color: var(--ink);
-  border-bottom: 1px solid var(--rule);
-}
-
-.latest__icon {
-  display: grid;
-  place-items: center;
-  width: 2.5rem;
-  height: 2.5rem;
-  font-size: 1.25rem;
-  background: color-mix(in srgb, var(--category-color) 22%, transparent);
-  border-radius: 50%;
-}
-
-.latest__body {
-  display: grid;
-  gap: 0.125rem;
-  min-width: 0;
-}
-
-.latest__description {
-  font-size: 1.0625rem;
-  font-weight: 600;
-  font-stretch: 87.5%;
-  line-height: 1.3;
-  overflow-wrap: anywhere;
-}
-
-.latest__meta {
-  font-size: 0.875rem;
-  color: var(--ink-soft);
-}
-
-// Right-aligned with figures of equal width, so the digits line up
-.latest__amount {
-  font-size: 1.0625rem;
-  font-weight: 700;
-  font-stretch: 87.5%;
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-}
-
-.latest__empty {
-  padding-block: 0.875rem;
-  color: var(--ink-soft);
-  border-bottom: 1px solid var(--rule);
-}
-
-.dashboard-status {
-  margin: 0;
-  color: var(--ink-soft);
-
-  &--error {
-    color: var(--red);
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {

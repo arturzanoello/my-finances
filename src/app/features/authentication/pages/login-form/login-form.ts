@@ -44,7 +44,7 @@ export class LoginForm {
 
   login() {
     submit(this.authForm, async () => {
-      this.authParams.set(this.authForm().value());
+      this.authParams.set({ ...this.authForm().value() });
     });
   }
 }

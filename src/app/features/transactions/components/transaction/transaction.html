@@ -1,19 +1,25 @@
 @let t = transaction();
 
-<div class="transaction" [class.transaction--income]="t.type === 'income'">
-  <time class="transaction__date" [attr.datetime]="t.date">
-    <span class="transaction__day">{{ t.date | date: 'dd' }}</span>
-    <span class="transaction__month">{{ t.date | date: 'MMM yyyy' }}</span>
-  </time>
+<div class="transaction" [style.--category-color]="category()?.color">
+  <span class="entry__icon transaction__icon" aria-hidden="true">{{
+    category()?.icon ?? '🏷️'
+  }}</span>
 
-  <div class="transaction__body">
-    <span class="transaction__description">{{ t.description }}</span>
+  <div class="entry__body transaction__body">
+    <span class="entry__description">{{ t.description }}</span>
+    <span class="entry__meta">
+      @if (category(); as c) {
+        <span class="category-mark" aria-hidden="true"></span>
+        {{ c.name }} ·
+      }
+      <time [attr.datetime]="t.date">{{ t.date | date: 'MMM d' }}</time>
+    </span>
     @if (t.notes) {
-      <span class="transaction__notes">{{ t.notes }}</span>
+      <span class="entry__meta transaction__notes">{{ t.notes }}</span>
     }
   </div>
 
-  <span class="transaction__amount">
+  <span class="entry__amount transaction__amount" [class.green]="t.type === 'income'">
     {{ t.type === 'income' ? '+' : '−' }}{{ t.amount | currency }}
   </span>
 

@@ -1,0 +1,17 @@
+:root {
+  --paper: #f3f5f0;
+  --sheet: #ffffff;
+  --ink: #163829;
+  --ink-soft: #4d5f55;
+  --ink-hover: color-mix(in srgb, var(--ink) 85%, white);
+  --ink-tint: color-mix(in srgb, var(--ink) 8%, transparent);
+  --rule: #d9dfd4;
+  --rule-strong: #a3b1a2;
+  --field-line: #7b8a80;
+  --green: #1a7034;
+  --red: #b42318;
+  --green-on-ink: #7fcf99;
+  --red-on-ink: #f4897b;
+
+  --radius: 4px;
+}

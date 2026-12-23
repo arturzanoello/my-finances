@@ -1,76 +1,88 @@
-// A ledger sheet pinned to the page: white paper, the strong rule as border and
-// a band on top in the variant's color. Palette tokens come from the shell.
+// The balance is the answer: a solid ink sheet with the largest figure on the page.
+// Income and expenses explain it, on smaller white sheets.
 :host {
-  --stat-accent: var(--ink);
+  --stat-bg: var(--sheet);
+  --stat-line: var(--rule-strong);
+  --stat-text: var(--ink);
+  --stat-text-soft: var(--ink-soft);
+  --stat-pad: clamp(1rem, 6cqi, 1.5rem);
+  --stat-amount: clamp(1.25rem, 14cqi, 2.25rem);
 
   display: block;
+  container-type: inline-size;
 }
 
-:host(.stat-card--income) {
-  --stat-accent: var(--green);
-}
-
-:host(.stat-card--expense) {
-  --stat-accent: var(--red);
+// --green and --red are what appSignedValue paints with: here they sit on ink
+:host(.stat-card--balance) {
+  --stat-bg: var(--ink);
+  --stat-line: var(--ink);
+  --stat-text: var(--paper);
+  --stat-text-soft: var(--rule);
+  --stat-pad: clamp(1.25rem, 5cqi, 2rem);
+  --stat-amount: clamp(2.75rem, 16cqi, 5.5rem);
+  --green: var(--paper);
+  --red: var(--red-on-ink);
 }
 
 .stat-card {
   display: grid;
-  gap: 0.75rem;
+  grid-template-rows: auto auto 1fr;
   height: 100%;
-  padding: 1.125rem 1.25rem 1rem;
-  color: var(--ink);
-  background: #ffffff;
-  border: 1px solid var(--rule-strong);
-  border-top: 4px solid var(--stat-accent);
-  border-radius: 4px;
-  box-shadow: 2px 2px 0 var(--rule-strong);
+  padding: var(--stat-pad);
+  color: var(--stat-text);
+  background: var(--stat-bg);
+  border: 1px solid var(--stat-line);
+  border-radius: var(--radius);
+
+  // The figure sits at the bottom, whatever the height of the cards beside it
+  :host(.stat-card--balance) & {
+    grid-template-rows: 1fr auto auto;
+  }
 }
 
 .stat-card__head {
   display: flex;
-  align-items: center;
-  gap: 0.625rem;
+  align-items: baseline;
+  gap: 0.5rem;
+  padding-bottom: 1.25rem;
+  color: var(--stat-text-soft);
+
+  :host(.stat-card--balance) & {
+    padding-bottom: clamp(2rem, 12cqi, 5rem);
+  }
 }
 
-.stat-card__icon {
-  display: grid;
-  place-items: center;
-  width: 2.25rem;
-  height: 2.25rem;
-  font-size: 1.125rem;
-  background: color-mix(in srgb, var(--stat-accent) 14%, transparent);
-  border-radius: 50%;
-}
-
+.stat-card__icon,
 .stat-card__title {
   margin: 0;
-  font-size: 0.8125rem;
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--ink-soft);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  line-height: 1.5;
 }
 
 // Figures of equal width, so the cards' amounts line up digit by digit
 .stat-card__amount {
   margin: 0;
-  font-size: clamp(1.875rem, 1.6rem + 1vw, 2.375rem);
-  font-weight: 800;
-  font-stretch: 68%;
+  font-size: var(--stat-amount);
+  font-weight: 700;
+  font-stretch: 72%;
   line-height: 1;
+  letter-spacing: -0.01em;
   font-variant-numeric: tabular-nums;
   overflow-wrap: anywhere;
 }
 
 .stat-card__footer {
-  padding-top: 0.75rem;
+  margin-top: 0.625rem;
   font-size: 0.875rem;
-  color: var(--ink-soft);
-  border-top: 1px solid var(--rule);
+  color: var(--stat-text-soft);
 
-  // Nothing projected: no empty rule at the bottom
   &:empty {
     display: none;
+  }
+
+  :host(.stat-card--balance) & {
+    margin-top: 1rem;
+    font-size: 1rem;
   }
 }

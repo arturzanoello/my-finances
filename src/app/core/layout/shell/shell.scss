@@ -1,20 +1,9 @@
-// One gutter for the header and the page content, so both start on the same line.
-// The ledger palette lives here so every page under the shell shares it.
+// One gutter for the header and the page content, so both start on the same line
 :host {
   --shell-gutter: clamp(1rem, 4vw, 3rem);
-  --paper: #e6eedc;
-  --rule: #c5d6b6;
-  --rule-strong: #8fae8c;
-  --ink: #163829;
-  --ink-soft: #4a6353;
-  --red: #b42318;
-  --green: #1a7034;
 
   display: block;
   min-height: 100dvh;
-  color: var(--ink);
-  background: var(--paper);
-  font-family: 'Archivo', system-ui, sans-serif;
 }
 
 main {
